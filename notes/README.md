@@ -37,6 +37,8 @@ Companion notes:
 - `oishare-capability.xml` — the Wi-Fi API descriptor the firmware serves.
 - `plugins.md` — the SD-card plugin loader, its SDK, the partial colour
   plugin, and the firmware facts (ABI, caches, file task) they rest on.
+- `em10mk3-mk4.md` — groundwork for the E-M10 Mark III and IV: function match
+  rates, hardware map, the update image and its Luke block, what a port takes.
 - `network.md` — the Wi-Fi station-join and Immich uploader work. Still in
   progress (no upload has completed on the camera yet), so it's held back from
   this release; see the roadmap on the wiki.
