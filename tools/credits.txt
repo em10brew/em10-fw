@@ -1,0 +1,5 @@
+The credits for this collection of firmware and tools are going to people 
+at mu-43.com[1], personal-view.com[2] and to Olympus Inc.
+
+1. https://www.mu-43.com/threads/modified-firmware-looking-for-users.99804/
+2. https://www.personal-view.com/talks/discussion/comment/102152#Comment_102152

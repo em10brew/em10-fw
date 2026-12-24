@@ -1,0 +1,99 @@
+em10-fw
+=======
+
+Notes and tools for taking apart the firmware of the Olympus OM-D E-M10 (the
+original Mark I, on version 1.4) and putting things back into it.
+
+I bought one at the start of October 2026 as a small camera to carry around,
+and then spent most of the month taking its firmware apart instead of taking
+pictures with it. The Mark I had had much less attention than the Pen-F and the
+newer bodies, so most of what is written down here was not documented anywhere
+when I started.
+
+This repo is the research half of the project. It has the notes, the analysis
+and patching tools, the system emulator that boots the stock image, the FreeRTOS
+port, and the replacement for the camera's Wi-Fi card browser. If you want to
+run homebrew on your own E-M10, start at the guide instead:
+
+    https://em10.adabit.org
+
+The camera, briefly
+-------------------
+
+It's a TruePic VII, with three Panasonic MN103S cores (AM32, disassembled as
+am33-2) running a three-core uITRON 4.0 kernel. The shipping firmware still has
+a UART shell, a USF shell and a Wi-Fi telnet shell in it, along with most of its
+debug strings and a good number of its function names.
+
+Everything is specific to one image: OLY_E_113_1400_0000_0000.BIN, model
+signature 0x1130, version 0x1400. Addresses in the notes are addresses in that
+build and nothing else. Other OM-D bodies of the same generation are close
+enough that the shapes transfer and the offsets do not.
+
+What's in here
+--------------
+
+  notes/       The writeup, and the reason the rest of this exists. Memory map
+               and boot, the RTOS and its objects, USB and PTP, the OI.Share
+               API, the movie recorder, stills / AF / lens, the GPU and GUI, the
+               menu tables, what a flash does, and a ranked list of what can and
+               cannot be changed. Start at notes/README.md.
+
+  tools/       mkdb.py builds a SQLite database of 67.6k functions with their
+               xrefs and strings; show.py ADDR disassembles one with names
+               filled in; patch.py applies the verified byte patches; theme.py,
+               font.py, icons.py, guides.py rewrite the GUI's palettes, bitmap
+               fonts and images; ghidra.sh sets up a Ghidra project for the
+               MN103 with a compiler spec for this firmware. em10ctl/ is a menu
+               that drives the camera live over its Wi-Fi API and never touches
+               firmware.
+
+  emu/         em10emu, a system emulator for this generation. It runs the stock
+               image on all three cores with the kernel, the display controller
+               and an SD host, and boots to the GUI, so menus and anything drawn
+               can be checked before flashing. It does not emulate the image
+               processor or the sensor, so it can't make a picture, but it does
+               catch the kind of mistakes that otherwise cost a flash cycle.
+
+  openkernel/  FreeRTOS V11.3.2 ported to the MN103S cores, with a uITRON
+               service layer and thunks at the addresses the camera's own code
+               calls. It boots and schedules in the emulator. Flashing it on the
+               camera is still untried.
+
+  web/         The pages that replace the camera's own Wi-Fi card browser.
+
+The rest of the project lives in sibling repos under this org:
+
+  em10-loader    the on-camera plugin loader and its SDK (the "Homebrew
+                 Channel": installed once, then runs code off the SD card)
+  em10-plugins   the plugins themselves
+  em10-exploit   how you get code running in the first place
+
+Building
+--------
+
+    ./setup.sh
+
+downloads a clean 1.4 firmware image from a community mirror, verifies its hash,
+builds the unpacker, builds the mn10300-elf binutils, and writes the annotated
+disassembly. (It does not build the mn10300-elf *compiler*. You only need that
+to build the loader and plugins from source, and the release ships those
+pre-built.) It needs g++, gcc, curl, xz and python3. Nothing it downloads is
+checked in; the repo only carries what was written by hand. Then:
+
+    python3 tools/mkdb.py     # disasm/fw.db -- functions, xrefs, strings
+    make -C emu               # emu/em10emu
+
+The firmware image, the disassembly and the database are never committed. They
+are Olympus's, and a full dump carries a camera's serial and calibration.
+
+A warning
+---------
+
+Flashing firmware can brick a camera. The E-M10 recovers a bad main image by
+holding OK at power-on with a good card in the slot. That has saved mine more
+than once, but it's one recovery path on one body, not a guarantee. Read the
+guide, keep a copy of your stock firmware, and don't flash anything you haven't
+read.
+
+GPL-3.0. Written by ada (cmdada). The firmware it studies is Olympus's own.

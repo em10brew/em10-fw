@@ -1,0 +1,9 @@
+Oly_fw_manip tool available from Lightsnowdev.com contains a bug preventing from correct packing the firmwares 4.4 for E-M1. The bug can easily be corrected by changing
+
+       if (hasXmlAttrib(block, "unknown3"))
+            getHexSequenceFromXmlAttrib(blkHeadUnscrambled->zeroPadding2, 6, block, "unknown3");
+
+in OlympusFwManipMain.cxx file to
+
+       if (hasXmlAttrib(block, "unknown3"))
+            getHexSequenceFromXmlAttrib(blkHeadUnscrambled->zeroPadding3, 6, block, "unknown3");

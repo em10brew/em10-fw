@@ -1,0 +1,83 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<map>
+	<entry>
+		<model_id>0210</model_id>
+		<name>M.ZUIKO DIGITAL 17mm F2.8</name>
+	</entry>
+	<entry>
+		<model_id>0110</model_id>
+		<name>M.ZUIKO DIGITAL ED 14-42mm F3.5-5.6</name>
+	</entry>
+	<entry>
+		<model_id>0800</model_id>
+		<name>Extension Tube EX-25</name>
+	</entry>
+	<entry>
+		<model_id>3500</model_id>
+		<name>ZUIKO DIGITAL 14-54mm F2.8-3.5 II</name>
+	</entry>
+	<entry>
+		<model_id>0500</model_id>
+		<name>ZUIKO DIGITAL 14-54mm F2.8-3.5</name>
+	</entry>
+	<entry>
+		<model_id>3300</model_id>
+		<name>ZUIKO DIGITAL 25mm F2.8</name>
+	</entry>
+	<entry>
+		<model_id>2000</model_id>
+		<name>ZUIKO DIGITAL 35mm F3.5 Macro</name>
+	</entry>
+	<entry>
+		<model_id>0101</model_id>
+		<name>ZUIKO DIGITAL 40-150mm F3.5-4.5</name>
+	</entry>
+	<entry>
+		<model_id>3100</model_id>
+		<name>ZUIKO DIGITAL ED 12-60mm F2.8-4.0 SWD</name>
+	</entry>
+	<entry>
+		<model_id>2300</model_id>
+		<name>ZUIKO DIGITAL ED 14-42mm F3.5-5.6</name>
+	</entry>
+	<entry>
+		<model_id>0701</model_id>
+		<name>ZUIKO DIGITAL ED 18-180mm F3.5-6.3</name>
+	</entry>
+	<entry>
+		<model_id>1700</model_id>
+		<name>ZUIKO DIGITAL ED 35-100mm F2.0</name>
+	</entry>
+	<entry>
+		<model_id>2400</model_id>
+		<name>ZUIKO DIGITAL ED 40-150mm F4.0-5.6</name>
+	</entry>
+	<entry>
+		<model_id>0600</model_id>
+		<name>ZUIKO DIGITAL ED 50-200mm F2.8-3.5</name>
+	</entry>
+	<entry>
+		<model_id>0801</model_id>
+		<name>ZUIKO DIGITAL ED 70-300mm F4.0-5.6</name>
+	</entry>
+	<entry>
+		<model_id>0601</model_id>
+		<name>ZUIKO DIGITAL ED 8mm F3.5 Fisheye</name>
+	</entry>
+	<entry>
+		<model_id>0501</model_id>
+		<name>ZUIKO DIGITAL ED 90-250mm F2.8</name>
+	</entry>
+	<entry>
+		<model_id>3400</model_id>
+		<name>ZUIKO DIGITAL ED 9-18mm F4.0-5.6</name>
+	</entry>
+	<entry>
+		<model_id>0400</model_id>
+		<name>Tele Converter EC-14</name>
+	</entry>
+	<entry>
+		<model_id>1000</model_id>
+		<name>Tele Converter EC-20</name>
+	</entry>
+</map>

@@ -1,0 +1,97 @@
+Example of code for video limits from e-m5-2 (FHD is max)
+
+ROM:605558B9 08                          clr     D2           
+ROM:605558BA 1C                          exthu   D0        ;
+ROM:605558BB A0 06                       cmp     6, D0        
+ROM:605558BD C8 0C                       beq     loc_605558C9    ;
+ROM:605558BF A0 03                       cmp     3, D0        
+ROM:605558C1 C8 08                       beq     loc_605558C9 
+ROM:605558C3 A0 04                       cmp     4, D0        
+ROM:605558C5 C8 0A                       beq     loc_605558CF 
+ROM:605558C7 CA 0D                       bra     loc_605558D4    ;
+ROM:605558C9                                                  
+ROM:605558C9             loc_605558C9:                        
+ROM:605558C9                                                  
+ROM:605558C9 2C CC 06                    mov     1740, D0     
+ROM:605558CC                                                  
+ROM:605558CC             loc_605558CC:                        
+ROM:605558CC 60                          mov     D0, (A0)     
+ROM:605558CD CA 23                       bra     loc_605558F0 
+ROM:605558CF                                                  
+ROM:605558CF             loc_605558CF:                        
+ROM:605558CF 2C 20 1C                    mov     7200, D0     
+ROM:605558D2 CA FA                       bra     loc_605558CC 
+ROM:605558D4                                                  
+ROM:605558D4             loc_605558D4:                        
+ROM:605558D4 FC CE 06 9D+                mov     0x9D06, D2   
+ROM:605558DA FC CC 09 00+                mov     0x39040009, D0
+ROM:605558E0 FC CD B4 58+                mov     loc_605558B4, D1
+ROM:605558E6 24 4B 10                    mov     0x104B, A0   
+ROM:605558E9 DD C7 45 FE+                call    sub_60539EB0, [], 0x20
+ROM:605558F0                                                  
+ROM:605558F0             loc_605558F0:                        
+ROM:605558F0 88                          mov     D2, D0       
+ROM:605558F1 1C                          exthu   D0           
+ROM:605558F2 DF 80 08                    ret     [D2], 8
+
+and patch is to replace it to
+
+; 08			clr     D2
+; FC CC 10 00 00 70	mov	0x7000000010,D0
+; 60			mov	D0,(A0)        
+; 88			mov	D2,D0          
+; 1C			exthu   D0             
+; DF 80 08		ret	[D2],8
+
+1740 is 29*60 seconds, 7200 is 2 hours for 640x360 video mode
+new value 0x7000000010 - is something very large :D
+
+So modern cameras with 4K video have more options in code and pattern is little different. Here is from em1-3
+
+ROM:603442FA 08                                clr     D2             
+ROM:603442FB 1C                                exthu   D0             
+ROM:603442FC A0 06                             cmp     6, D0          
+ROM:603442FE C8 14                             beq     loc_60344312   
+ROM:60344300 A0 03                             cmp     3, D0          
+ROM:60344302 C8 10                             beq     loc_60344312   
+ROM:60344304 A0 08                             cmp     8, D0          
+ROM:60344306 C8 0C                             beq     loc_60344312   
+ROM:60344308 A0 09                             cmp     9, D0          
+ROM:6034430A C8 08                             beq     loc_60344312   
+ROM:6034430C A0 04                             cmp     4, D0          
+ROM:6034430E C8 09                             beq     loc_60344317   
+ROM:60344310 CA 0D                             bra     loc_6034431D   
+ROM:60344312                                                          
+ROM:60344312                   loc_60344312:                          
+ROM:60344312                                                          
+ROM:60344312                                                          
+ROM:60344312                                                          
+ROM:60344312 2C CC 06                          mov     1740, D0       
+ROM:60344315 CA 05                             bra     loc_6034431A   
+ROM:60344317                                                          
+ROM:60344317                   loc_60344317:                          
+ROM:60344317 2C 20 1C                          mov     7200, D0       
+ROM:6034431A                                                          
+ROM:6034431A                   loc_6034431A:                          
+ROM:6034431A 60                                mov     D0, (A0)       
+ROM:6034431B CA 2F                             bra     loc_6034434A   
+ROM:6034431D                                                          
+ROM:6034431D                   loc_6034431D:                          
+ROM:6034431D FC CE 06 9D 00 00                 mov     0x9D06, D2     
+ROM:60344323 80 04                             mov     4, D0          
+ROM:60344325 42 04                             mov     D0, (4,SP)     
+ROM:60344327 2C F0 0A                          mov     0xAF0, D0      
+ROM:6034432A 42 08                             mov     D0, (8,SP)     
+ROM:6034432C 4A 0C                             mov     D2, (0xC,SP)   
+ROM:6034432E FC CD F5 42 34 60                 mov     unk_603442F5, D1
+ROM:60344334 46 10                             mov     D1, (0x10,SP)  
+ROM:60344336 2C F0 0A                          mov     0xAF0, D0      
+ROM:60344339 42 14                             mov     D0, (0x14,SP)  
+ROM:6034433B FC CC 09 00 04 39                 mov     0x39040009, D0 
+ROM:60344341 85 02                             mov     2, D1          
+ROM:60344343 DD 7C 07 D2 FF F0+                call    sub_60064ABF, [D2,D3,A2,A3], 0x70
+ROM:6034434A                                                          
+ROM:6034434A                   loc_6034434A:                          
+ROM:6034434A 88                                mov     D2, D0         
+ROM:6034434B 1C                                exthu   D0             
+ROM:6034434C DF 80 1C                          ret     [D2], 0x1C

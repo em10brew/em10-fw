@@ -1,0 +1,511 @@
+/* The camera's card browser. Chrome rules (header, sync pill, icon button,
+ * tabs, labels, badges, cards, footer) are the adabit app chrome, copied from
+ * adatodo and archdash; palette, radii and type come from tokens.css. */
+
+/* The camera serves this from /WEB_PARTS/title*, its one route for a static
+   binary, as image/gif; browsers go by the font's own signature. */
+@font-face {
+	font-family: 'Space Mono';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/WEB_PARTS/title.woff2') format('woff2');
+}
+
+/* Grid and flex containers outrank the UA sheet's [hidden]. */
+[hidden] {
+	display: none !important;
+}
+
+/* ---------------------------------------------------------------- frame */
+
+/* A contact sheet, not prose: the 769px reading width is widened. */
+body {
+	max-width: 1180px;
+	margin: 0 auto;
+	min-height: 100svh;
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+	         max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+	box-sizing: border-box;
+	color: var(--color-text);
+	background: var(--color-base);
+	font-family: var(--font-ui);
+	font-size: 0.9rem;
+	line-height: 1.5;
+}
+
+main {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 0.85rem;
+	min-height: 0;
+}
+
+button {
+	border: 0;
+	font: inherit;
+}
+
+/* --------------------------------------------------------------- header */
+
+.app-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	flex-wrap: wrap;
+}
+
+.app-where {
+	display: flex;
+	align-items: baseline;
+	gap: 0.9rem;
+	flex-wrap: wrap;
+}
+
+.app-title {
+	font-family: var(--font-ui);
+	font-weight: 300;
+	font-size: 1.5rem;
+	margin: 0 0 0.15rem;
+	color: var(--color-site-name);
+	letter-spacing: 0.02em;
+}
+
+.crumbs {
+	font-size: 0.72rem;
+	letter-spacing: 0.1em;
+	text-transform: lowercase;
+	color: var(--color-muted);
+}
+.crumbs [aria-current] { color: var(--color-subtle); }
+
+.header-tools {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.sync {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	margin: 0;
+	font-family: var(--font-ui);
+	font-size: 0.72rem;
+	letter-spacing: 0.1em;
+	color: var(--color-muted);
+	text-transform: lowercase;
+}
+
+.sync-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	corner-shape: round;
+	background: var(--color-muted);
+	flex: none;
+	transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.sync[data-state='synced'] .sync-dot { background: var(--color-foam); }
+.sync[data-state='syncing'] .sync-dot { background: var(--color-gold); }
+.sync[data-state='offline'] .sync-dot { background: var(--color-love); }
+
+@media (prefers-reduced-motion: no-preference) {
+	.sync[data-state='syncing'] .sync-dot {
+		animation: pulse 1.1s ease-in-out infinite;
+	}
+}
+@keyframes pulse {
+	50% { opacity: 0.35; }
+}
+
+.icon-button {
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	padding: 0;
+	color: var(--color-subtle);
+	background: color-mix(in srgb, var(--color-text) 6%, transparent);
+	border-radius: var(--radius-md);
+	cursor: pointer;
+	transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+	            background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.icon-button:hover {
+	color: var(--color-iris);
+	background: color-mix(in srgb, var(--color-text) 12%, transparent);
+}
+.icon-button:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+/* One icon, two glyphs: show whichever the *other* theme would switch to. */
+.theme-sun { display: none; }
+:root[data-theme='light'] .theme-sun { display: inline; }
+:root[data-theme='light'] .theme-moon { display: none; }
+@media (prefers-color-scheme: light) {
+	:root:not([data-theme='dark']) .theme-sun { display: inline; }
+	:root:not([data-theme='dark']) .theme-moon { display: none; }
+}
+
+/* ----------------------------------------------------------------- tabs */
+
+#tabs {
+	display: flex;
+	gap: 0.35rem;
+	overflow-x: auto;
+	padding-bottom: 0.55rem;
+	border-bottom: 1px solid var(--hl-low);
+	scrollbar-width: thin;
+}
+
+.tab {
+	flex: none;
+	padding: 0.3rem 0.7rem;
+	color: var(--color-muted);
+	background: none;
+	border-radius: var(--radius-md);
+	font-family: var(--font-ui);
+	font-size: 0.72rem;
+	letter-spacing: 0.1em;
+	text-transform: lowercase;
+	cursor: pointer;
+	transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+		background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tab:hover {
+	color: var(--color-text);
+	background: color-mix(in srgb, var(--color-text) 6%, transparent);
+}
+.tab[aria-selected='true'] {
+	color: var(--color-text);
+	background: color-mix(in srgb, var(--color-iris) 20%, transparent);
+}
+
+/* ---------------------------------------------------------------- shots */
+
+/* Day headings are labels, not prose headings. */
+.section-label {
+	font-family: var(--font-ui);
+	font-size: 0.72rem;
+	font-weight: 400;
+	letter-spacing: 0.18em;
+	text-transform: lowercase;
+	color: var(--color-muted);
+	margin: 0.9rem 0 0.5rem;
+}
+.section-label:first-child { margin-top: 0; }
+
+.grid,
+.cards {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 0.6rem;
+}
+.grid { grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); }
+.cards { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+@media (min-width: 769px) {
+	.grid { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
+}
+
+.tile,
+.card {
+	display: flex;
+	border-radius: var(--radius-lg);
+	background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+	color: var(--color-text);
+	text-decoration: none;
+	transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+		transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tile:hover,
+.tile:focus-visible,
+.card:hover,
+.card:focus-visible {
+	background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+	transform: translateY(-2px);
+}
+
+.card {
+	gap: 0.7rem;
+	align-items: flex-start;
+	padding: 0.7rem 0.8rem;
+}
+.card-body { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.card-where {
+	font-size: 0.8rem;
+	color: var(--color-muted);
+}
+
+.tile {
+	flex-direction: column;
+	overflow: hidden;
+}
+
+/* The camera's thumbnails are 160x120 whatever the picture's shape. */
+.tile-pic {
+	display: block;
+	position: relative;
+	aspect-ratio: 4 / 3;
+	overflow: hidden;
+	background: var(--hl-low);
+}
+.tile-thumb {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+/* An <img> with no src yet draws a broken-image frame in some engines. */
+img:not([src]) { visibility: hidden; }
+/* Until there is a thumbnail, and for files that never get one, the tile
+   says what kind of file it is; the picture then covers it. */
+.tile-pic::after {
+	content: attr(data-ext);
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	font-size: 0.72rem;
+	letter-spacing: 0.18em;
+	color: var(--hl-high);
+}
+.tile-thumb {
+	position: relative;
+	z-index: 1;
+}
+
+/* A portrait picture's thumbnail lies on its side (data-turn is its EXIF
+   orientation). Stood up, it is as wide as the tile and cropped to it. */
+.tile-thumb[data-turn='6'],
+.tile-thumb[data-turn='8'] {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 133.34%;
+	height: auto;
+	aspect-ratio: 4 / 3;
+}
+img[data-turn='3'] { transform: rotate(180deg); }
+img[data-turn='6'] { transform: translate(-50%, -50%) rotate(90deg); }
+img[data-turn='8'] { transform: translate(-50%, -50%) rotate(-90deg); }
+
+.tile-foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.3rem;
+	padding: 0.3rem 0.55rem 0.35rem;
+	font-size: 0.68rem;
+	letter-spacing: 0.04em;
+	color: var(--color-muted);
+}
+.tile-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.badge {
+	padding: 0.05rem 0.45rem;
+	border-radius: var(--radius-sm);
+	font-size: 0.64rem;
+	letter-spacing: 0.08em;
+	text-transform: lowercase;
+	color: var(--color-muted);
+	background: color-mix(in srgb, var(--color-text) 8%, transparent);
+	white-space: nowrap;
+}
+.badge.raw { color: var(--color-gold); background: color-mix(in srgb, var(--color-gold) 16%, transparent); }
+.badge.video { color: var(--color-pine); background: color-mix(in srgb, var(--color-pine) 16%, transparent); }
+
+.empty {
+	font-family: var(--font-ui);
+	font-size: 0.8rem;
+	color: var(--color-muted);
+	text-align: center;
+	padding: 2rem 1rem;
+	margin: 0;
+}
+
+/* --------------------------------------------------------------- viewer */
+
+.viewer {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	border: 0;
+	box-sizing: border-box;
+	padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right))
+	         max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+	color: var(--color-text);
+	background: var(--color-base);
+}
+.viewer[open] {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+.viewer::backdrop { background: none; }
+
+.viewer-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	flex-wrap: wrap;
+}
+.viewer-what {
+	display: flex;
+	align-items: baseline;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+	min-width: 0;
+}
+.viewer-name {
+	font-size: 1rem;
+	font-weight: 300;
+	margin: 0;
+}
+.viewer-meta {
+	font-size: 0.72rem;
+	letter-spacing: 0.08em;
+	color: var(--color-muted);
+}
+.viewer-tools { margin-left: auto; }
+.viewer-tools,
+.viewer-links {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+.viewer-links .glass-nav-link {
+	padding: 0.4rem 0.8rem;
+	font-size: 0.72rem;
+	letter-spacing: 0.08em;
+	color: var(--color-foam);
+	white-space: nowrap;
+}
+.viewer-links .glass-nav-link:hover { color: var(--color-iris); }
+
+/* The frame is the largest box of the picture's shape that fits the stage;
+   container units stand in for "contain" so the corners stay on the picture. */
+.viewer-stage {
+	flex: 1;
+	min-height: 0;
+	display: grid;
+	place-items: center;
+	position: relative;
+	container-type: size;
+}
+.viewer-frame {
+	--ar: 1.3333;
+	position: relative;
+	width: min(100cqw, calc(100cqh * var(--ar)));
+	aspect-ratio: var(--ar);
+	overflow: hidden;
+	border-radius: var(--radius-lg);
+	background: var(--hl-low);
+}
+.viewer-frame[data-small] { width: min(100cqw, 20rem); }
+/* Where focus lands when the viewer opens; not a control. */
+.viewer-frame:focus { outline: none; }
+.viewer-frame img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+/* Lying on its side in a frame of the upright shape: the frame's sides,
+   swapped. */
+.viewer-frame img[data-turn='6'],
+.viewer-frame img[data-turn='8'] {
+	inset: auto;
+	top: 50%;
+	left: 50%;
+	width: calc(100% / var(--ar));
+	height: calc(100% * var(--ar));
+}
+#v-full {
+	opacity: 0;
+	transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+#v-full[data-on] { opacity: 1; }
+
+.viewer-nav {
+	position: absolute;
+	top: 50%;
+	margin-top: -22px;
+	width: 44px;
+	height: 44px;
+	z-index: 1;
+	background: color-mix(in srgb, var(--color-overlay) 80%, transparent);
+}
+.viewer-nav:hover { background: var(--color-overlay); }
+#v-prev { left: 0; }
+#v-next { right: 0; }
+
+/* --------------------------------------------------------------- footer */
+
+.app-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding-top: 0.6rem;
+	border-top: 1px solid var(--hl-low);
+	font-family: var(--font-ui);
+	font-size: 0.72rem;
+	letter-spacing: 0.08em;
+	color: var(--color-muted);
+}
+
+.build {
+	font-size: 0.66rem;
+	color: var(--hl-high);
+	letter-spacing: 0.06em;
+}
+
+.link-button {
+	font-family: var(--font-ui);
+	font-size: 0.72rem;
+	letter-spacing: 0.08em;
+	color: var(--color-foam);
+	background: none;
+	border: 0;
+	padding: 0.2rem 0;
+	cursor: pointer;
+	text-decoration: underline dashed var(--color-muted);
+	text-underline-offset: 3px;
+	transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.link-button:hover,
+.link-button:focus-visible {
+	color: var(--color-iris);
+	text-decoration-style: solid;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tile, .card { transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+	.tile:hover, .tile:focus-visible, .card:hover, .card:focus-visible { transform: none; }
+	.sync-dot, #v-full { transition: none; }
+}
+
+@media (max-width: 480px) {
+	.app-title { font-size: 1.3rem; }
+}

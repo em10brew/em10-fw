@@ -1,0 +1,13 @@
+--- a/data/languages/mn103.sinc	2026-10-11 18:03:30.814382760 -0400
++++ b/data/languages/mn103.sinc	2026-10-11 18:03:30.816382727 -0400
+@@ -596,8 +596,8 @@
+ #:CALL D16rel, RegsBrace, IMM8		is op8=0xCD; D16rel; RegsBrace; IMM8		{ MDR = inst_next; mult_addr = SP; build RegsBrace; SP = SP - zext(IMM8); call D16rel; SP = SP + zext(IMM8); }
+ #:CALL D32rel, RegsBrace, IMM8		is op8=0xDD; D32rel; RegsBrace; IMM8		{ MDR = inst_next; mult_addr = SP; build RegsBrace; SP = SP - zext(IMM8); call D32rel; SP = SP + zext(IMM8); }
+ # does this work? lmao
+-:CALL D16rel, RegsBrace, IMM8		is op8=0xCD; D16rel; RegsBrace & PopRegsBrace; IMM8		{ MDR = inst_next; mult_addr = SP; build RegsBrace; SP = SP - zext(IMM8); call D16rel; mult_addr = SP; build PopRegsBrace; SP = SP + zext(IMM8); }
+-:CALL D32rel, RegsBrace, IMM8		is op8=0xDD; D32rel; RegsBrace & PopRegsBrace; IMM8		{ MDR = inst_next; mult_addr = SP; build RegsBrace; SP = SP - zext(IMM8); call D32rel; mult_addr = SP; build PopRegsBrace; SP = SP + zext(IMM8); }
++:CALL D16rel, RegsBrace, IMM8		is op8=0xCD; D16rel; RegsBrace; IMM8		{ MDR = inst_next; mult_addr = SP; build RegsBrace; SP = SP - zext(IMM8); call D16rel; SP = SP + zext(IMM8); }
++:CALL D32rel, RegsBrace, IMM8		is op8=0xDD; D32rel; RegsBrace; IMM8		{ MDR = inst_next; mult_addr = SP; build RegsBrace; SP = SP - zext(IMM8); call D32rel; SP = SP + zext(IMM8); }
+ 
+ #:CALLS (An0)		is op8=0xF0; op4=0xF & op2m=0 & An0		{ *:4 SP = inst_next; MDR = inst_next; call [An0]; }
+ #:CALLS D16rel		is op8=0xFA; op8=0xFF; D16rel			{ *:4 SP = inst_next; MDR = inst_next; call D16rel; }

@@ -1,0 +1,9 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>em10</title>
+<script>
+// FILE.html?/DCIM/100OLYMP/P1010001.JPG is the stock picture page: the folder
+// page shows pictures itself, opened by the name in its fragment.
+var p = location.search.slice(1), i = p.lastIndexOf('/');
+location.replace(i > 0 ? p.slice(0, i) + '#' + p.slice(i + 1) : '/DCIM');
+</script>

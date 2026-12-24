@@ -1,0 +1,11 @@
+Create a folder called "DCOLYMP" on your SD card.
+Rename the downloaded file to E1379999.BIN and put it inside this folder.
+The whole process will take a about 1-2 minutes.
+Make sure your camera is turned off. Now insert the SD Card with the firmware file.
+Start the camera while pushing the "OK" button.
+The screen will be black and the orange front LED will turn on.
+DO NOT TURN THE CAMERA OFF WHILE THE LED IS ON.
+Wait until it blinks rapidly.
+This means the process is finished. You can now restart the camera like you would do normally.
+Attention:
+You may want to remove the "DCOLYMP" folder from your SD card, so you don't flash a new firmware by accident.

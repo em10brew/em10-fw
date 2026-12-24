@@ -1,0 +1,118 @@
+// Instructions this core implements that GDB's am33_2 model lacks. The F5/F6
+// short forms are the MN103 extension-unit set: the RTOS interrupt entry
+// (0x7D9A00F7) saves MCRL/MCRH/MDRQ with getclx/getchx/getx and its exit
+// (0x7D9A010C) restores them with putcx/putx.
+
+// 1111 0101 0000 DmDn; putx Dn
+8.0xf5+4.0x0,2.DM1,2.DN0:D0:::putx
+"putx"
+*am33_2
+{
+  PC = cia;
+  State.regs[REG_MDRQ] = State.regs[REG_D0 + DN0];
+}
+
+// 1111 0101 0001 DmDn; putcx Dm,Dn (MCRH <- Dm, MCRL <- Dn)
+8.0xf5+4.0x1,2.DM1,2.DN0:D0:::putcx
+"putcx"
+*am33_2
+{
+  PC = cia;
+  State.regs[REG_MCRH] = State.regs[REG_D0 + DM1];
+  State.regs[REG_MCRL] = State.regs[REG_D0 + DN0];
+}
+
+// 1111 0110 1100 DnDn; getchx Dn
+8.0xf6+4.0xc,2.DM1,2.DN0:D0:::getchx
+"getchx"
+*am33_2
+{
+  int z, n;
+  PC = cia;
+  State.regs[REG_D0 + DN0] = State.regs[REG_MCRH];
+  z = (State.regs[REG_MCRH] == 0);
+  n = ((State.regs[REG_MCRH] & 0x80000000) != 0);
+  PSW &= ~(PSW_Z | PSW_N | PSW_C | PSW_V);
+  PSW |= (z ? PSW_Z : 0) | (n ? PSW_N : 0);
+}
+
+// 1111 0110 1101 DnDn; getclx Dn
+8.0xf6+4.0xd,2.DM1,2.DN0:D0:::getclx
+"getclx"
+*am33_2
+{
+  int z, n;
+  PC = cia;
+  State.regs[REG_D0 + DN0] = State.regs[REG_MCRL];
+  z = (State.regs[REG_MCRL] == 0);
+  n = ((State.regs[REG_MCRL] & 0x80000000) != 0);
+  PSW &= ~(PSW_Z | PSW_N | PSW_C | PSW_V);
+  PSW |= (z ? PSW_Z : 0) | (n ? PSW_N : 0);
+}
+
+// 1111 0110 1000 DmDn; swap Dm,Dn
+8.0xf6+4.0x8,2.DM1,2.DN0:D0:::swap
+"swap"
+*am33_2
+{
+  uint32_t v;
+  PC = cia;
+  v = State.regs[REG_D0 + DM1];
+  State.regs[REG_D0 + DN0] = (v << 24) | ((v << 8) & 0xff0000) | ((v >> 8) & 0xff00) | (v >> 24);
+}
+
+// 1111 0110 1001 DmDn; swaph Dm,Dn
+8.0xf6+4.0x9,2.DM1,2.DN0:D0:::swaph
+"swaph"
+*am33_2
+{
+  uint32_t v;
+  PC = cia;
+  v = State.regs[REG_D0 + DM1];
+  State.regs[REG_D0 + DN0] = ((v & 0x00ff00ff) << 8) | ((v >> 8) & 0x00ff00ff);
+}
+
+// The extension unit's single-precision float set, which the firmware's
+// float library (0x7DA841CA-0x7DA84353) wraps one instruction per function:
+// operands and results are IEEE bit patterns in data registers. Which
+// function is which follows from its callers: udf02 adds (+0.5 before a
+// float-to-int), udf03 subtracts (x - 1.0), udf04 multiplies (sums of
+// products), udf05 divides (x / 65536.0), udf06 compares and sets Z and N as
+// cmp Dn,Dm would (cmp to 0, bge: not negative).
+
+// 1111 0110 0010 DmDn; udf02 Dm,Dn (Dn += Dm, float)
+8.0xf6+4.0x2,2.DM1,2.DN0:D0:::fadd_x
+"fadd_x"
+*am33_2
+{
+  union { uint32_t u; float f; } m, n;
+  PC = cia;
+  m.u = State.regs[REG_D0 + DM1]; n.u = State.regs[REG_D0 + DN0];
+  n.f = n.f + m.f;
+  State.regs[REG_D0 + DN0] = n.u;
+}
+
+// 1111 0110 0011 DmDn; udf03 Dm,Dn (Dn -= Dm, float)
+8.0xf6+4.0x3,2.DM1,2.DN0:D0:::fsub_x
+"fsub_x"
+*am33_2
+{
+  union { uint32_t u; float f; } m, n;
+  PC = cia;
+  m.u = State.regs[REG_D0 + DM1]; n.u = State.regs[REG_D0 + DN0];
+  n.f = n.f - m.f;
+  State.regs[REG_D0 + DN0] = n.u;
+}
+
+// 1111 0110 0110 DmDn; udf06 Dm,Dn (float compare, flags of Dm - Dn)
+8.0xf6+4.0x6,2.DM1,2.DN0:D0:::fcmp_x
+"fcmp_x"
+*am33_2
+{
+  union { uint32_t u; float f; } m, n;
+  PC = cia;
+  m.u = State.regs[REG_D0 + DM1]; n.u = State.regs[REG_D0 + DN0];
+  PSW &= ~(PSW_Z | PSW_N | PSW_C | PSW_V);
+  if (m.f == n.f) PSW |= PSW_Z;
+  else if (m.f < n.f) PSW |= PSW_N | PSW_C;
+}

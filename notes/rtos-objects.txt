@@ -1,0 +1,1047 @@
+# RTOS objects, from tools/kernel.py (block 00 of v1.4)
+
+## Static task configuration
+
+== cpu0: 144 static tasks, table 0x7d9a9330
+ id  name                      cls atr  pri  stack   stk        entry
+135  DBG_OUT                   L    0   12  0x00800  60682fb0   7da88742 
+136  AUD_BRIDGE                L    0    9  0x00400  606837b0   7dd4055c 
+137  AUD_BRIDGE_LITE_CPU0      L    0    9  0x00400  60683bb0   7dd40928 
+  1  BOOT_CPU0                 P    2    1  0x00800  kernel     7d9c2c2c 
+  2  ADJ                       P    0   11  0x01000  kernel     7e7c0000 ADJ_WaiF
+  3  ADJSLF                    P    0   11  0x00d00  kernel     7e7c8758 
+  4  AUD_MAIN                  P    0    9  0x00600  kernel     7dd4f0f7 
+  5  AUD_WATCH_DOG             P    0   11  0x00400  kernel     7dd552a4 aud_watch_dog_play_event
+  6  BAS_MAIN                  P    0   11  0x00800  kernel     7e6a0000 
+  7  BAS_RCU_SRV               P    0   11  0x00800  kernel     7e6a269c rcu_serv_upload
+  8  BC_MAIN                   P    0    4  0x00600  kernel     7dacf9b3 
+  9  BCHK_BATT                 P    0   11  0x00400  kernel     7d9d520a 
+ 10  BCHK_MAIN                 P    0   11  0x00500  kernel     7d9d4ff5 
+ 11  CAM_MAIN                  P    0   11  0x00040  kernel     7db133e3 
+ 12  DCFPROC_SUB               P    0   13  0x00600  kernel     7de8a1dd 
+ 13  DPS_MAIN                  P    0   11  0x00400  kernel     7e7c8f52 
+ 14  EXP_MOVIE                 P    0    4  0x00700  kernel     7deb6e1f 
+ 15  FACE_FD                   P    0   11  0x00400  kernel     7de4e6f4 
+ 16  FACE_MAIN                 P    0   11  0x00b00  kernel     7de4a853 
+ 17  FCS_MOVIE                 P    0    4  0x00900  kernel     7ddb2c34 
+ 18  FILECLBK                  P    0   11  0x01000  kernel     7de9a290 
+ 19  FILEFGND                  P    0   11  0x00800  kernel     7de9d4f4 
+ 20  FIRMUP_CLI                P    0    8  0x00800  kernel     7de57532 
+ 21  FIRMUP_SRV                P    0   11  0x00800  kernel     7de57942 bml_format_status
+ 22  HDMI                      P    0   10  0x00600  kernel     7dbbaea1 
+ 23  HPROC_PROC                P    0   11  0x00800  kernel     7d9e24ad 
+ 24  IMG_PRECON                P    0   11  0x006e0  kernel     7de3ac96 
+ 25  LED_SCREEN                P    0   11  0x00800  kernel     7da8e958 
+ 26  LENS_ASKDATA              P    0    4  0x00700  kernel     7daa5466 
+ 27  LENS_FIRM_UP              P    0   11  0x00400  kernel     7dabe52b 
+ 28  LENS_FLASH                P    0   11  0x00400  kernel     7dabf144 
+ 29  LENS_FOCUS_LIMIT          P    0    4  0x00700  kernel     7dac0fb7 
+ 30  LENS_MAIN                 P    0    4  0x00700  kernel     7da9fa11 
+ 31  MOVDISP_TASK              P    0    9  0x00700  kernel     7dd6f65a 
+ 32  MOVSUPPLY_TASK            P    0    9  0x00500  kernel     7dd71a55 
+ 33  PC_1394PNP                P    0    4  0x00318  kernel     7e7d8e15 
+ 34  PC_EVENT                  P    0    4  0x00318  kernel     7e7d79b8 
+ 35  PC_HOSTCOM                P    0    4  0x00718  kernel     7e7d7d46 
+ 36  PC_I1394                  P    0    4  0x00518  kernel     7e7d8dcf 
+ 37  PC_PTP                    P    0    4  0x00318  kernel     7e7d8fec 
+ 38  PC_UAM                    P    0    4  0x00718  kernel     7e7d9b3a 
+ 39  PC_USB                    P    0    4  0x00518  kernel     7e7d9d2e 
+ 40  PC_USBPNP                 P    0    4  0x00318  kernel     7e7dd991 
+ 41  PC_USBSRV                 P    0    4  0x00318  kernel     7e7d8e71 usb_intr_queue_write
+ 42  PC_XXX                    P    0   11  0x00318  kernel     7e7db38c 
+ 43  PER_CCD_TEMP_MAIN         P    0   11  0x00200  kernel     7d9dbf12 
+ 44  PER_IN                    P    0   11  0x00400  kernel     7d9e39fb 
+ 45  PER_PCONT                 P    0    6  0x00800  kernel     7d9e4c78 
+ 46  PER_WDT                   P    0   11  0x00400  kernel     7d9edb21 
+ 47  PLAY_IMAGE                P    0   11  0x01000  kernel     7dd607bd 
+ 48  PLAY_LOAD                 P    0   11  0x01000  kernel     7dd62518 
+ 49  PLAY_MAIN                 P    0   11  0x01000  kernel     7dd5686d 
+ 50  PLAY_SOUND                P    0   11  0x01000  kernel     7dd684e7 
+ 51  REC_FILE                  P    0   11  0x00800  kernel     7de3fb14 rec_file_free_addr
+ 52  REC_IMAGE                 P    0   11  0x03700  kernel     7de400ae rec_make_image_pre
+ 53  REC_MAIN                  P    0   11  0x00500  kernel     7de3bb25 
+ 54  REC_PREPRO                P    0   11  0x01000  kernel     7de47e0c 
+ 55  REC_SOUND                 P    0   11  0x00600  kernel     7de4a334 
+ 56  REC_VIEW                  P    0    4  0x02000  kernel     7de4a01d 
+ 57  S_SHELL                   P    0   12  0x01000  kernel     7d9c9817 
+ 58  SAICAS                    P    0   11  0x00400  kernel     7e7c8822 
+ 59  SC_TTIMER                 P    0   11  0x00600  kernel     7da88d52 ttmr_dd3
+ 60  SDET                      P    0   11  0x00400  kernel     7deb2c13 
+ 61  SERV_MAIN                 P    0   11  0x00800  kernel     7e6a88f3 
+ 62  STB_CHARGE                P    0   11  0x00600  kernel     7db834dc stb_icharge
+ 63  STB_EXTERNAL              P    0    4  0x00600  kernel     7db7f847 
+ 64  STB_SEQ                   P    0    4  0x00600  kernel     7db87cce 
+ 65  STB_ASSIST_FUNC           P    0    4  0x00600  kernel     7db87ef8 
+ 66  SYSFMEM                   P    0   11  0x00800  kernel     7d9cdab1 
+ 67  TAKE_EXPOSE               P    0    4  0x00600  kernel     7dadd3f0 
+ 68  TAKE_FOCUS                P    0    4  0x00800  kernel     7dae35de mode_start
+ 69  TAKE_FUNC                 P    0    4  0x00800  kernel     7daf5774 
+ 70  TAKE_FUNC_CP              P    0    4  0x00500  kernel     7dafa287 
+ 71  TAKE_MAIN                 P    0    4  0x00700  kernel     7dadc914 
+ 72  TPC                       P    0   11  0x00800  kernel     7e7ca689 
+ 73  TPC_DATA                  P    0   11  0x00300  kernel     7e7cb40c 
+ 74  U_SHELL                   P    0   11  0x01000  kernel     7da86b95 Tsk_USHL
+ 75  UI_IN                     P    0    7  0x00800  kernel     7da8a5ec 
+ 76  UI_OUT                    P    0   11  0x00c00  kernel     7da8ea02 
+ 77  UI_SCREEN                 P    0   11  0x00c00  kernel     7da8eee4 
+ 78  USRSTART_FIFTH            P    0   11  0x00800  kernel     7da881fc 
+ 79  USRSTART_FIRST            P    0   11  0x00800  kernel     7da877ed 
+ 80  USRSTART_FOURTH           P    0   11  0x00800  kernel     7da87ea0 
+ 81  USRSTART_THIRD            P    0   11  0x00800  kernel     7da87c71 
+ 82  WB_MOV                    P    0   11  0x00c00  kernel     7dada43a 
+ 83  PROCLOG                   P    0   11  0x00400  kernel     7da887f7 
+ 84  FIRMUP_LED                P    0    4  0x00400  kernel     7dc9d08f 
+ 85  DISP_FRAME                P    0   11  0x00300  kernel     7e6a2c79 
+ 86  AUD_LATE_RISER            P    0   11  0x00600  kernel     7dd43697 
+ 87  AUD_COPY_DATA             P    0    9  0x00400  kernel     7dd418c3 
+ 88  BTSTK_TSKID               P    0   11  0x01c00  kernel     7e6e2583 
+ 89  BTTIM_TSKID               P    0   11  0x00800  kernel     7e6e22d1 
+ 90  BTEVU_TSKID               P    0   11  0x02000  kernel     7e6ea49d 
+ 91  BTAPL_TSKID               P    0   11  0x00800  kernel     7e6d6f52 
+ 92  BT_CTRL                   P    0   11  0x01800  kernel     7e6b2cb2 BTC_WaiF
+ 93  BTIAP_TSKID               P    0   11  0x00800  kernel     7e6cd0ec cp_RcvCommand
+ 94  OBEX                      P    0   11  0x00600  kernel     7e6ab959 obex_main
+ 95  OBEX_ACP                  P    0   11  0x00400  kernel     7e6a9bda obex_acp_main
+ 96  DISPLAY                   P    0   11  0x00800  kernel     7dbaa745 
+ 97  EFFECT                    P    0   11  0x01000  kernel     7dd763e3 
+ 98  EFFECT_EXE                P    0   11  0x01400  kernel     7dd77373 
+ 99  HIGHLEVEL_MAIN            P    0   11  0x09000  kernel     7dfc0061 
+100  CA_MAIN                   P    0   11  0x02000  kernel     7e208287 
+101  PER_ROTATE                P    0   11  0x00800  kernel     7d9e6737 
+102  PER_SLOPE                 P    0   10  0x00600  kernel     7d9eb34c 
+103  PTPCOM                    P    0   11  0x00800  kernel     7e7cf804 
+104  PTPASYNC                  P    0   11  0x00400  kernel     7e7cf676 
+105  TOUCHPANEL                P    0    7  0x00400  kernel     7dbbc207 
+106  TPC_LANG                  P    0   11  0x00400  kernel     7e7cc44a 
+107  USR_FAST_APP              P    0    6  0x01000  kernel     7da84f30 MainStart
+108  C3D                       P    0   11  0x01000  kernel     7e7e03af 
+109  MOV_PLAY                  P    0    4  0x00400  kernel     7dd6b376 
+110  EYEFI                     P    0   11  0x01000  kernel     7de9a028 
+111  MOV_PLAY_AVI              P    0    4  0x00800  kernel     7dd6d1d7 
+112  PER_EYE_SENSOR            P    0   11  0x00400  kernel     7d9e062d 
+113  PER_SCPU_POLLING          P    0   11  0x00400  kernel     7d9e751e 
+114  REC_EXT                   P    0    4  0x01800  kernel     7de3f199 rec_make_ext_pre
+115  C3D_EXE_BRIDGE            P    0   11  0x00400  kernel     7e7dea1b 
+116  ZOOM                      P    0    4  0x00800  kernel     7dacbb01 
+117  SPC_MAIN                  P    0   10  0x00400  kernel     7e7e3f0a SPC_WaiF
+118  SPC_TIMER                 P    0   11  0x00400  kernel     7e7e4028 
+119  ISEQ_MAIN                 P    0   11  0x01cc0  kernel     7de2ceee iseq_main
+120  ISEQ_IMG_CM               P    0    4  0x01000  kernel     7de2f0ee 
+121  ISEQ_IMG_CS               P    0    4  0x01000  kernel     7de2f136 
+122  ISEQ_CPU                  P    0    4  0x01000  kernel     7de2d14e 
+123  WIFI_REMOCON_THROUGH      P    0   13  0x00400  kernel     7e70fe42 
+124  MDET_CALC_FLAME_VECTOR    P    0   11  0x00800  kernel     7de18d54 
+125  AVM_FILE_IF               P    0   11  0x00800  kernel     7ddcfa24 
+126  HDMITOP_CEC               P    0   11  0x00400  kernel     7dbb18d8 
+127  FCS_IP                    P    0    4  0x01000  kernel     7ddab19f 
+128  FCS_IP_SUB                P    0    5  0x00600  kernel     7ddab1a2 
+129  CONTEST_CPU0              P    0   11  0x00200  kernel     7d9c502f 
+130  TAKE_MOV                  P    0    3  0x00800  kernel     7db01fc6 
+131  AUTOMATIC_DIMMER          P    0   11  0x00800  kernel     7dbad84c 
+132  REC_PRE_V1                P    0    9  0x01000  kernel     7de47ea9 
+133  REC_PRE_I1                P    0   11  0x01000  kernel     7de47f1a rec_pre_i1_exec
+134  REC_PRE_I2                P    0   11  0x00500  kernel     7de4803b rec_pre_i2_exec
+138  CPUCONN_CPU0              P    0    2  0x00400  kernel     7d9c3ef8 
+139  CPUCALL_CPU0              P    0   10  0x00400  kernel     7d9c9e4f 
+140  PWR_STANDBY               P    0   11  0x00800  47000000   7d9d52fc 
+141  USRTEST_A                 P    0   11  0x00800  kernel     7da848ed TskA_DLY
+142  USRTEST_B                 P    0   11  0x00800  kernel     7da8497d TskB_OQW
+143  USRTEST_C                 P    0   11  0x00800  kernel     7da84ab5 
+144  USRTEST_D                 P    0   11  0x00800  kernel     7da84afb 
+== cpu1: 46 static tasks, table 0x7d9acd5c
+ id  name                      cls atr  pri  stack   stk        entry
+  1  BOOT_CPU1                 P    2    1  0x00800  kernel     7d999163 
+  2  C3D_EXE                   P    0   12  0x01000  kernel     7e7de8ab 
+  3  SCHEAP_DEBUG              P    0   16  0x00800  kernel     7da88ec1 
+  4  C3D_UPDATE                P    0   11  0x00400  kernel     7e7e07bd 
+  5  WIFI_MNGR                 P    0   11  0x00600  kernel     7e7084ac WIFIM_WaiF
+  6  WIFI_REMOCON_PROXY        P    0   13  0x00200  kernel     7e70f653 
+  7  WIFI_RELEASE_PUSH         P    0   11  0x00400  kernel     7e70a94f 
+  8  DNS_MAIN                  P    0   11  0x00400  kernel     7e6f94b2 
+  9  HTTPD_MAIN                P    0   11  0x00400  kernel     7e6fddab 
+ 10  HTTPD_SUB1                P    0   11  0x01000  kernel     7e6fdf37 send_err
+ 11  HTTPD_SUB2                P    0   11  0x01000  kernel     7e6fdf37 send_err
+ 12  HTTPD_SUB3                P    0   11  0x01000  kernel     7e6fdf37 send_err
+ 13  HTTPD_SUB4                P    0   11  0x01000  kernel     7e6fdf37 send_err
+ 14  HTTPD_SUB5                P    0   11  0x01000  kernel     7e6fdf37 send_err
+ 15  IMGPRO_MDL_WORK           P    0    7  0x00800  kernel     7de023ef 
+ 16  AVM_COM                   P    0    5  0x00800  kernel     7ddce592 
+ 17  AVM_P1_VIDEO              P    0    5  0x00800  kernel     7ddd2de9 
+ 18  AVM_P2_VIDEO              P    0    5  0x00800  kernel     7ddd2eed 
+ 19  AVM_P1_AUDIO              P    0    5  0x00800  kernel     7ddd2e6b 
+ 20  AVM_P2_AUDIO              P    0    5  0x00800  kernel     7ddd2f72 
+ 21  AVM_FILE_MAIN             P    0    5  0x00800  kernel     7ddd0a61 
+ 22  CONTEST_CPU1              P    0   11  0x00200  kernel     7d9c5039 
+ 23  FACE_BEAUTY               P    0   11  0x00b00  kernel     7de4aaa2 
+ 24  FCS_IP_2                  P    0    5  0x00600  kernel     7ddab1b8 
+ 28  CPUCONN_CPU1              P    0    2  0x00400  kernel     7d9c3ef8 
+ 29  CPUCALL_CPU1              P    0   10  0x00400  kernel     7d9c9ed2 
+ 30  ?                         P    0   14  0x02000  kernel     7e7f1221 
+ 31  ?                         P    0   14  0x02000  kernel     7e7f1221 
+ 32  ?                         P    0   14  0x02000  kernel     7e7f1221 
+ 33  ?                         P    0   14  0x02000  kernel     7e7f1221 
+ 34  ?                         P    0   14  0x02000  kernel     7e7f1221 
+ 35  ?                         P    0   14  0x02000  kernel     7e7f1221 
+ 36  ?                         P    0   14  0x02000  kernel     7e7f1221 
+ 37  ?                         P    0   14  0x02000  kernel     7e7f1221 
+ 38  ?                         P    0   14  0x02000  kernel     7e7f1221 
+ 39  ?                         P    0   14  0x02000  kernel     7e7f1221 
+ 40  ?                         P    0   14  0x02000  kernel     7e7f1221 
+ 41  ?                         P    0   14  0x02000  kernel     7e7f1221 
+ 42  ?                         P    0   14  0x02000  kernel     7e7f1221 
+ 43  ?                         P    0   14  0x02000  kernel     7e7f1221 
+ 44  ?                         P    0   14  0x00800  kernel     7e83e2e3 AvScaTask
+ 45  ?                         P    0    2  0x00400  kernel     7e7f1588 
+ 46  ?                         P    0    5  0x02000  kernel     7e819276 
+ 47  ?                         P    0    5  0x00800  kernel     7e851042 
+ 48  ?                         P    0    4  0x00c00  kernel     7e85144b 
+ 49  ?                         P    0   14  0x02000  kernel     7e84cdcc 
+== cpu2: 16 static tasks, table 0x7d9ac700
+ id  name                      cls atr  pri  stack   stk        entry
+  1  BOOT_CPU2                 P    2    1  0x00800  kernel     7d999588 
+  2  MVR_MAIN                  P    0    4  0x02000  kernel     7de7ca6e 
+  3  MVR_MOVIE                 P    0    4  0x01000  kernel     7de7fea7 
+  4  CONTEST_CPU2              P    0   11  0x00200  kernel     7d9c5043 
+  5  MVR_AVI                   P    0    4  0x01000  kernel     7de79b8e 
+  6  MVR_IMG1                  P    0    4  0x01000  kernel     7de7b5f0 
+  7  MVR_CALC                  P    0   11  0x00800  kernel     7de7a7cc 
+  8  MVR_IMG2                  P    0    4  0x01000  kernel     7de7b5f0 
+  9  MVR_ENC                   P    0    4  0x00800  kernel     7de7b315 
+ 10  EXP_MOVIE2                P    0    5  0x00500  kernel     7deb6e2c 
+ 11  MVR_IMG_POST              P    0    4  0x01000  kernel     7de7b5f0 
+ 12  MVR_WIFI                  P    0   10  0x00d00  kernel     7de81a57 
+ 13  MVR_RECVIEW               P    0    7  0x01000  kernel     7de81472 
+ 14  CPUCONN_CPU2              P    0    2  0x00400  kernel     7d9c3ef8 
+ 15  CPUCALL_CPU2              P    0   10  0x00400  kernel     7d9c9f57 
+ 16  DSP                       P    0    4  0x00400  kernel     7db730fe 
+
+## Object name registries
+
+== tsk: 145 names, registry 0x7d9f0b88
+   0  0
+   1  BOOT_CPU0
+   2  ADJ
+   3  ADJSLF
+   4  AUD_MAIN
+   5  AUD_WATCH_DOG
+   6  BAS_MAIN
+   7  BAS_RCU_SRV
+   8  BC_MAIN
+   9  BCHK_BATT
+  10  BCHK_MAIN
+  11  CAM_MAIN
+  12  DCFPROC_SUB
+  13  DPS_MAIN
+  14  EXP_MOVIE
+  15  FACE_FD
+  16  FACE_MAIN
+  17  FCS_MOVIE
+  18  FILECLBK
+  19  FILEFGND
+  20  FIRMUP_CLI
+  21  FIRMUP_SRV
+  22  HDMI
+  23  HPROC_PROC
+  24  IMG_PRECON
+  25  LED_SCREEN
+  26  LENS_ASKDATA
+  27  LENS_FIRM_UP
+  28  LENS_FLASH
+  29  LENS_FOCUS_LIMIT
+  30  LENS_MAIN
+  31  MOVDISP_TASK
+  32  MOVSUPPLY_TASK
+  33  PC_1394PNP
+  34  PC_EVENT
+  35  PC_HOSTCOM
+  36  PC_I1394
+  37  PC_PTP
+  38  PC_UAM
+  39  PC_USB
+  40  PC_USBPNP
+  41  PC_USBSRV
+  42  PC_XXX
+  43  PER_CCD_TEMP_MAIN
+  44  PER_IN
+  45  PER_PCONT
+  46  PER_WDT
+  47  PLAY_IMAGE
+  48  PLAY_LOAD
+  49  PLAY_MAIN
+  50  PLAY_SOUND
+  51  REC_FILE
+  52  REC_IMAGE
+  53  REC_MAIN
+  54  REC_PREPRO
+  55  REC_SOUND
+  56  REC_VIEW
+  57  S_SHELL
+  58  SAICAS
+  59  SC_TTIMER
+  60  SDET
+  61  SERV_MAIN
+  62  STB_CHARGE
+  63  STB_EXTERNAL
+  64  STB_SEQ
+  65  STB_ASSIST_FUNC
+  66  SYSFMEM
+  67  TAKE_EXPOSE
+  68  TAKE_FOCUS
+  69  TAKE_FUNC
+  70  TAKE_FUNC_CP
+  71  TAKE_MAIN
+  72  TPC
+  73  TPC_DATA
+  74  U_SHELL
+  75  UI_IN
+  76  UI_OUT
+  77  UI_SCREEN
+  78  USRSTART_FIFTH
+  79  USRSTART_FIRST
+  80  USRSTART_FOURTH
+  81  USRSTART_THIRD
+  82  WB_MOV
+  83  PROCLOG
+  84  FIRMUP_LED
+  85  DISP_FRAME
+  86  AUD_LATE_RISER
+  87  AUD_COPY_DATA
+  88  BTSTK_TSKID
+  89  BTTIM_TSKID
+  90  BTEVU_TSKID
+  91  BTAPL_TSKID
+  92  BT_CTRL
+  93  BTIAP_TSKID
+  94  OBEX
+  95  OBEX_ACP
+  96  DISPLAY
+  97  EFFECT
+  98  EFFECT_EXE
+  99  HIGHLEVEL_MAIN
+ 100  CA_MAIN
+ 101  PER_ROTATE
+ 102  PER_SLOPE
+ 103  PTPCOM
+ 104  PTPASYNC
+ 105  TOUCHPANEL
+ 106  TPC_LANG
+ 107  USR_FAST_APP
+ 108  C3D
+ 109  MOV_PLAY
+ 110  EYEFI
+ 111  MOV_PLAY_AVI
+ 112  PER_EYE_SENSOR
+ 113  PER_SCPU_POLLING
+ 114  REC_EXT
+ 115  C3D_EXE_BRIDGE
+ 116  ZOOM
+ 117  SPC_MAIN
+ 118  SPC_TIMER
+ 119  ISEQ_MAIN
+ 120  ISEQ_IMG_CM
+ 121  ISEQ_IMG_CS
+ 122  ISEQ_CPU
+ 123  WIFI_REMOCON_THROUGH
+ 124  MDET_CALC_FLAME_VECTOR
+ 125  AVM_FILE_IF
+ 126  HDMITOP_CEC
+ 127  FCS_IP
+ 128  FCS_IP_SUB
+ 129  CONTEST_CPU0
+ 130  TAKE_MOV
+ 131  AUTOMATIC_DIMMER
+ 132  REC_PRE_V1
+ 133  REC_PRE_I1
+ 134  REC_PRE_I2
+ 135  DBG_OUT
+ 136  AUD_BRIDGE
+ 137  AUD_BRIDGE_LITE_CPU0
+ 138  CPUCONN_CPU0
+ 139  CPUCALL_CPU0
+ 140  PWR_STANDBY
+ 141  USRTEST_A
+ 142  USRTEST_B
+ 143  USRTEST_C
+ 144  USRTEST_D
+== tsk1: 30 names, registry 0x7d9f1c86
+   0  0
+   1  BOOT_CPU1
+   2  C3D_EXE
+   3  SCHEAP_DEBUG
+   4  C3D_UPDATE
+   5  WIFI_MNGR
+   6  WIFI_REMOCON_PROXY
+   7  WIFI_RELEASE_PUSH
+   8  DNS_MAIN
+   9  HTTPD_MAIN
+  10  HTTPD_SUB1
+  11  HTTPD_SUB2
+  12  HTTPD_SUB3
+  13  HTTPD_SUB4
+  14  HTTPD_SUB5
+  15  IMGPRO_MDL_WORK
+  16  AVM_COM
+  17  AVM_P1_VIDEO
+  18  AVM_P2_VIDEO
+  19  AVM_P1_AUDIO
+  20  AVM_P2_AUDIO
+  21  AVM_FILE_MAIN
+  22  CONTEST_CPU1
+  23  FACE_BEAUTY
+  24  FCS_IP_2
+  25  DBG_MESSAGE_CPU1
+  26  AUD_AVCHD
+  27  AUD_BRIDGE_LITE_CPU1
+  28  CPUCONN_CPU1
+  29  CPUCALL_CPU1
+== tsk2: 17 names, registry 0x7d9f200a
+   0  0
+   1  BOOT_CPU2
+   2  MVR_MAIN
+   3  MVR_MOVIE
+   4  CONTEST_CPU2
+   5  MVR_AVI
+   6  MVR_IMG1
+   7  MVR_CALC
+   8  MVR_IMG2
+   9  MVR_ENC
+  10  EXP_MOVIE2
+  11  MVR_IMG_POST
+  12  MVR_WIFI
+  13  MVR_RECVIEW
+  14  CPUCONN_CPU2
+  15  CPUCALL_CPU2
+  16  DSP
+== sem: 112 names, registry 0x7d9f2208
+   0  0
+   1  AUD_MIX
+   2  AUD_SERIAL
+   3  AUD_SOLO
+   4  AUD_WD_MUTEX
+   5  BCHK_CORE
+   6  CIC_MUTEX
+   7  DCFPROC
+   8  DCFREMAIN
+   9  DOSFAT1
+  10  DOSPATH
+  11  DPS_GET_VALUE
+  12  DPS_MEMORY
+  13  DPS_SCRIPT_VALUE
+  14  FAT_SD
+  15  IMG_BUFF_ORDER
+  16  LENS_APERTPREV
+  17  LENS_FOCUS_LIMIT
+  18  PER_ACC
+  19  REC_APICAL
+  20  REC_BRACKET
+  21  PER_CCD_TEMP_SEM
+  22  REC_IMAGE
+  23  REC_MEDIA
+  24  REC_MULTI_FRAME_BULB
+  25  TAKE_BUFF
+  26  TAKE_EXPOSE
+  27  TAKE_FUNC
+  28  PER_DBGS_CTRL
+  29  PER_GIO_IOE
+  30  HDMI_I2C_R
+  31  IMG_EMODE_CALC
+  32  EXP
+  33  PER_GIO_EXT_R
+  34  PER_GIO_EXT_W
+  35  FCS
+  36  IMG_BUFF_ART
+  37  FACE_PT
+  38  BTSTK_SEMID
+  39  BTHW_SEMID
+  40  BTTIM_SEMID
+  41  BTSPP_SEMID
+  42  BTIAP_SEMID
+  43  BTMEML_SEMID
+  44  BTMEMS_SEMID
+  45  BTRFCOMM0_SEMID
+  46  OBEX
+  47  PER_IOEXP_CTRL
+  48  BTOBX_SEMID
+  49  EFFECT_EXE
+  50  OSD_CONTROL
+  51  MSG_QUE
+  52  API_EXEC_QUE1
+  53  API_EXEC_QUE2
+  54  API_EXEC_QUE3
+  55  TP_I2C_R
+  56  FILE_LIST_ABORT
+  57  DISP_SYNC_SEMID
+  58  DISP_SYNC_OSD
+  59  DISP_SYNC_IMG
+  60  TPC_DB_SEM
+  61  EYEFI
+  62  EYEFI2
+  63  CHD_STATUS
+  64  BTIF_SEMID
+  65  MOVPLAY_AVCHD_SOUND_INFO
+  66  MOVPLAY_AVCHD_FILE_READ
+  67  API_TIMER
+  68  PER_EYE_SENSOR
+  69  BUFF_PLAYWORK
+  70  BUFF_PLAYWORK_BGJPEG
+  71  PER_PBH_CTRL
+  72  STB_CH
+  73  ACC_SPI
+  74  SPC_TIMER
+  75  BUFF_PRIM
+  76  MOVREC_AUD_ENCODE_POSTPO
+  77  WIFI_REMOCON_THROUGH
+  78  ISEQ_PS_RGBA_BANK
+  79  DISP_CUSTOM
+  80  PER_RTC
+  81  FCS_IP_SUB
+  82  OSD_CLOCK_CTRL
+  83  DAMAGE
+  84  CONTEST_CPU0
+  85  BUFF_EXTAREA
+  86  BUFF_IMDL_STL
+  87  SDPHY
+  88  BUFF_VIDEO
+  89  BUFF_FACEYC
+  90  BUFF_PRIM_COMB
+  91  BUFF_IMDL_COMB
+  92  REC_PIXPATCH
+  93  WIFI_REMOCON_DATA
+  94  REC_PDPC
+  95  WIFI_CLIENT_ADDR
+  96  WIFI_CLOSE_STATE
+  97  AUD_LEVELMONITOR
+  98  FLASH_MULTI
+  99  RTC_ADP_WRITE
+ 100  RTC_ADP_READ
+ 101  WDOG
+ 102  PWM
+ 103  FMEM
+ 104  OND_FMEM
+ 105  DBS_FMEM
+ 106  SC_TTIMER
+ 107  QIFIMDF
+ 108  IMDF_PRIVT
+ 109  IMDF_LOCAL
+ 110  USRTEST_1
+ 111  USRTEST_2
+== sem1: 8 names, registry 0x7d9f2f28
+   0  0
+   1  TXC_EXEC_SESSION
+   2  AVM_ENC_VIDEO
+   3  AVM_ENC_AUDIO
+   4  AVM_DEC_VIDEO
+   5  AVM_DEC_AUDIO
+   6  CONTEST_CPU1
+   7  WIFI_HTTPD
+== sem2: 6 names, registry 0x7d9f3018
+   0  0
+   1  CONTEST_CPU2
+   2  PRM
+   3  MVR_IAUTO
+   4  MVR_VIDEOBUFF
+   5  MVR_BUFFPOOL
+== flg: 201 names, registry 0x7d9f30cc
+   0  0
+   1  ADJ
+   2  ADJ_MECA
+   3  AUD_DEBUG
+   4  AUD_EXE
+   5  AUD_PLAY_START
+   6  AUD_PLAY_STOP
+   7  AUD_SENCER_ACTIVE
+   8  AUD_SERIAL
+   9  BC_CALLBACK
+  10  BC_FIRMUP
+  11  BCHK_AD
+  12  BCHK_BATT
+  13  BCHK_PCONT
+  14  BCHK_TIMER
+  15  CAM_DEBUG
+  16  PER_CCD_TEMP_AD
+  17  CIC_END
+  18  DPS
+  19  DPST
+  20  EXP_APERT
+  21  EXP_EXPOSE
+  22  EXP_MOVIE
+  23  EXP_START
+  24  EXP_TIMER
+  25  EXP_UPDATE
+  26  EXP
+  27  FACE_FD
+  28  FCS
+  29  FCS_MOVIE_CAM1
+  30  FCS_MOVIE_CAM2
+  31  FCS_MOVIE_LENS
+  32  FILEFGND
+  33  FOT
+  34  HDMI_MAIN
+  35  HIST_END
+  36  HPROC_EVENT
+  37  IICR_END
+  38  IICW_END
+  39  IMGPRECON_RECEIVE
+  40  LENS
+  41  LENS_APERTPREV
+  42  LENS_APERTURE
+  43  LENS_ASKDATA
+  44  LENS_FIRM_UP
+  45  LENS_FLASH
+  46  LENS_FOCUS
+  47  LOGSEC_TCKT1
+  48  LOGSEC_TCKT2
+  49  LOGSEC_TCKT3
+  50  MOVDISP
+  51  MOVSUPPLY
+  52  PC_INTR_EVENT
+  53  PER_ACC_STOP
+  54  PER_IN
+  55  PER_PCONT
+  56  PER_ROTATE
+  57  PER_SLOPE
+  58  PLAY_WAV
+  59  REC_PRECON
+  60  REC_RETRY
+  61  REC_WAV
+  62  SAICAS
+  63  SDET
+  64  SDET_END
+  65  STB_AD
+  66  STB_CH
+  67  STB_EXPOSE_BAE
+  68  STB_EXPOSE_EXTCOM
+  69  STB_EXPOSE_NEW
+  70  STB_EXTERNAL
+  71  STB_FLSEND
+  72  STB_POPUP
+  73  STB_REDEYE_LIGHT
+  74  STB_REDEYE_NEW
+  75  STB_DEBUG
+  76  TAKE_CAM_EVENT
+  77  TAKE_FOCUS
+  78  TAKE_FUNC
+  79  TAKE_IPOST
+  80  TAKE_MOV
+  81  TAKE_WAIT
+  82  TAKE_EXPOSE
+  83  TFT_HIST_END
+  84  TFT_ODEV
+  85  TFT_SEM
+  86  TFT_SIO_INT
+  87  TFT_TIMER
+  88  TPC
+  89  TPC_DATA
+  90  TPC_OEA_WK
+  91  UI_IN
+  92  UI_IN_END
+  93  UI_IN_INIT
+  94  UI_KEY_ADC_AD
+  95  UI_KEY_ADC_DET
+  96  UI_LED_DMA
+  97  UI_OUT
+  98  UI_OUT_INT
+  99  UI_SCREEN_DMA
+ 100  UI_SUPERIMPOSE
+ 101  HDMI
+ 102  HDMI_INTR
+ 103  HDMI_SEMA
+ 104  HDMI_I2C_END
+ 105  PER_GIO_IOE
+ 106  IOEC_SIOWAIT
+ 107  UI_KEY_POLL
+ 108  EVF_SSC_SEMAGET
+ 109  EVF_SSC_END
+ 110  FIRMUP_LED
+ 111  DISP_FRAME
+ 112  ANIME_MAIN
+ 113  PWM_IICWAIT
+ 114  PWM_IOEXP_IICWAIT
+ 115  TFT_FIELD
+ 116  TFT_HIST_FIELD
+ 117  TAKE_FUNC_CP
+ 118  SCPU
+ 119  PER_PCONT_ALLOFF
+ 120  PER_PCONT_WAIT
+ 121  SCPU_FIRMUP
+ 122  PER_GIO_EXT_R
+ 123  PER_GIO_EXT_W
+ 124  AUD_LATE_RISER
+ 125  AUD_COPY_DATA
+ 126  AUD_COPY_DATA_RESPONSE
+ 127  AUD_REC_STOP
+ 128  BTEVT_FLGID
+ 129  BTEVU_FLGID
+ 130  BTRFCOMM_FLGID
+ 131  BT_CTRL
+ 132  BTME_FLGID
+ 133  BTSPP_FLGID
+ 134  BTIAP_COM_FLGID
+ 135  BTIAP_RCV_FLGID
+ 136  IOEXPC_SIOWAIT
+ 137  FILE_CMDWAIT
+ 138  TFT_SSEM
+ 139  DISPLAY_TIMER
+ 140  TFT_UPDATE
+ 141  EFFECT_EXE
+ 142  OSD_CONTROL
+ 143  PER_ACC_SPI
+ 144  PTP_COM
+ 145  TP_SEMA
+ 146  TP_I2C_END
+ 147  TP_INTR
+ 148  TP_TIMER
+ 149  TPC_LANG
+ 150  CAM_CLOCK_EXCLUSION
+ 151  USR_FAST_APP
+ 152  DISP_SYNC_WAIT
+ 153  FACE_MOV
+ 154  EYEFI
+ 155  REC_CAMPOST
+ 156  MDET_LAF_END
+ 157  PER_EYE_SENSOR_IIC
+ 158  PBHC_SIOWAIT
+ 159  MEC_ADJUST
+ 160  FCS_MF
+ 161  ZOOM
+ 162  PER_ACC_SPI2
+ 163  TFT_WAIT_VD
+ 164  SPC_CTRL
+ 165  STB_EXPOSE_POST
+ 166  HDMI_UPD_WAIT
+ 167  HDMI_CEC_TOP
+ 168  HDMI_CEC_RES
+ 169  FCS_IP
+ 170  FCS_IP_SUB
+ 171  FACE_PD
+ 172  CONTEST_CPU0
+ 173  TAKE_MOV_TASK
+ 174  FCS_IP_LENS
+ 175  ISEQ_WAIT
+ 176  DISPLAY_CHANGE
+ 177  AUTOMATIC_DIMMER
+ 178  REC_DSPPOST
+ 179  TAKE_MOV_TASK_PDPC
+ 180  TAKE_MOV_TASK_GVEC
+ 181  TAKE_MOV_TASK_LVHDR
+ 182  MDET_CALC_FLAME_VECTOR
+ 183  WIFI_REMOCON_THROUGH
+ 184  MOV_PLAY_AVCHD
+ 185  USR_ROM_LOAD
+ 186  TAKE_MOV_TASK_EIS
+ 187  RTC_IIC_WRITE_WAIT
+ 188  RTC_IIC_READ_WAIT
+ 189  AUD_BRIDGE_LITE_CPU0
+ 190  CPUCONN_CPU0
+ 191  LOCAL_AUD_PLAY_STOP
+ 192  IMGPRO_MDL_CPU0
+ 193  USFEND
+ 194  USFDBG
+ 195  WDOG
+ 196  SC_SEMWAIT
+ 197  SC_TTIMER
+ 198  SERV_SEQ
+ 199  USRTEST_A
+ 200  USRTEST_B
+== flg1: 20 names, registry 0x7d9f485a
+   0  0
+   1  TXC_EXEC_IRQ_WAIT
+   2  MOVPLAY_AVMID_API_EXEC
+   3  MOV_ENC_AUDIO_CPU1
+   4  MOV_ENC_VIDEO_CPU1
+   5  WIFI_MNGR
+   6  WIFI_REMOCON_CGI
+   7  IMGPRO_MDL_WORK
+   8  CONTEST_CPU1
+   9  AVM_P1_VIDEO
+  10  AVM_P2_VIDEO
+  11  AVM_P1_AUDIO
+  12  AVM_P2_AUDIO
+  13  WIFI_HTTPD_SUB
+  14  FCS_IP_SECOND
+  15  AUD_BRIDGE_LITE_CPU1
+  16  CPUCONN_CPU1
+  17  IMGPRO_MDL_CPU1
+  19  AVM_FILE_SYNC1
+  20  AVM_FILE_SYNC2
+== flg2: 14 names, registry 0x7d9f4ab2
+   0  0
+   1  MVR_CAPTURE
+   2  MVR_MOVIE
+   3  CONTEST_CPU2
+   4  MVR_AVI
+   5  MVR_CALC
+   6  EXP2
+   7  MVR_IFINISH
+   8  MVR_IAUTO
+   9  CPUCONN_CPU2
+  10  IMGPRO_MDL_CPU2
+  11  MVR_IMG_CB_HDR
+  12  MVR_IMG_CB_KDG
+  13  DSP
+== mbf: 227 names, registry 0x7d9f4ddc
+   0  0
+   1  ADJ_EXEC
+   2  ADJ_POST
+   3  ADJ_SLF_EXEC
+   4  ADJ_STATEINFO
+   5  API_DUMMY
+   6  API_EVENT
+   7  API_EXEC_IF
+   8  AUD_EXEC
+   9  BC_EXEC
+  10  BCHK_EXEC
+  11  DCF_SEM_SM
+  12  DCFPROC_POST
+  13  DCFPROC_SUB
+  14  DPS_APP_EXEC
+  15  DPS_APP_POST
+  16  DPS_DPS_EXEC
+  17  DPS_GET_DPOF_INF
+  18  DPS_SAICAS_EXEC
+  19  DPST_APP
+  20  DPST_DPS
+  21  DPST_FOT
+  22  DPST_POST
+  23  EXP_MOVIE
+  24  EXP_MOVIE_POST
+  25  EXP_EXEC
+  26  EXP_POST
+  27  FACE_EXEC
+  28  FACE_FD
+  29  FACE_POST
+  30  FCS_EXEC
+  31  FCS_MOVIE_EXEC
+  32  FCS_MOVIE_POST
+  33  FCS_POST
+  34  FILECLBK_UEXEC
+  35  FIRMUP_CLI_POST
+  36  FIRMUP_FILE_POST
+  37  FOT_DPST
+  38  FOT_OEA
+  39  FOT_POST
+  40  HPROC_EXEC
+  41  HPROC_TEST1
+  42  HPROC_TEST2
+  43  HPROC_TEST3
+  44  HPROC_TEST4
+  45  IMG_PRECONE
+  46  IMGPRECON_WBPARAM
+  47  LED_SCREEN_EXEC
+  48  LENS_ASKDATA
+  49  LENS_EXEC
+  50  LENS_FIRM_UP
+  51  LENS_FLASH
+  52  LENS_FOCUS_LIMIT
+  53  LOGSEC_SEM
+  54  MOVDISP_EXEC
+  55  MOVDISP_POST
+  56  MOVSUPPLY_EXEC
+  57  MOVSUPPLY_FILECLBK
+  58  PC_1394PNP
+  59  PC_EVENT_EXEC
+  60  PC_EVENT_POST
+  61  PC_HOST_EXEC
+  62  PC_HOST_POST
+  63  PC_HOST_SCSI
+  64  PC_I1394
+  65  PC_PTP
+  66  PC_PTP_POST
+  67  PC_UAM
+  68  PC_USB
+  69  PC_USBPNP
+  70  PC_XXX
+  71  PC_XXX_POST
+  72  PER_IN
+  73  PER_PCONT
+  74  PER_WDT_EXEC
+  75  PLAY_EXEC
+  76  PLAY_IMAGE
+  77  PLAY_LOAD
+  78  PLAY_POST
+  79  PLAY_SOUND
+  80  PWR_STANDBY_EXEC
+  81  REC_EXEC_FILE
+  82  REC_EXEC_IMAGE
+  83  REC_EXEC_MAIN
+  84  REC_EXEC_PREPRO1
+  85  REC_EXEC_PREPRO2
+  86  REC_EXEC_SOUND
+  87  REC_EXEC_VIEW
+  88  REC_POST_FILE
+  89  REC_POST_IMAGE
+  90  REC_POST_SOUND
+  91  SAICAS_DPS_EXEC
+  92  SAICAS_DPS_POST
+  93  SAICAS_OEA_EXEC
+  94  SAICAS_OEA_POST
+  95  SAICAS_XTC_EXEC
+  96  SAICAS_XTC_POST
+  97  SDET_EXEC
+  98  SELF_CMD_POST
+  99  STB_CHARGE
+ 100  STB_EXTERNAL
+ 101  STB_ASSIST_FUNC
+ 102  STB_SEQ
+ 103  STBD_POST
+ 104  TAKE_EXEC
+ 105  TAKE_EXPOSE
+ 106  TAKE_FCS_POST
+ 107  TAKE_FOCUS
+ 108  TAKE_FUNC
+ 109  TAKE_FUNC_CP
+ 110  TAKE_FUNC_CP_APPEVENT
+ 111  TAKE_FUNC_CP_POST
+ 112  TAKE_FUNC_POST
+ 113  TAKE_POST
+ 114  TFT_EXEC
+ 115  TFT_HISTOGRAM
+ 116  TPC_CONTROL
+ 117  TPC_DATA_EXEC
+ 118  TPC_DATA_POST
+ 119  TPC_OEA_EXEC
+ 120  TPC_OEA_POST
+ 121  TPC_OEA_SESSION_POST
+ 122  TPC_OEX_EXEC
+ 123  TPC_REQUEST
+ 124  TPC_STATEINFO
+ 125  TPC_UAM_POST
+ 126  UI_OUT
+ 127  UI_OUT_EXEC
+ 128  UI_SCREEN_EXEC
+ 129  UPDATE
+ 130  UPDATE_POST
+ 131  USR_EXEC
+ 132  WB_MOV
+ 133  XTC_APP_EXEC
+ 134  XTC_APP_POST
+ 135  BAS_BASIC
+ 136  RCU_SERV
+ 137  BAS_FILECLBK
+ 138  BAS_WORK_ID
+ 139  PWR_EXEC
+ 140  ZOOM_EXEC
+ 141  TPC_ADJ_RSPNS
+ 142  TPC_UAM_RSPNS
+ 143  SC_PROCLOG
+ 144  BT_CTRL_IAP_S
+ 145  BT_CTRL_IAP_R
+ 146  BT_CTRL_UPL
+ 147  BT_CTRL_STK
+ 148  OBEX_EXEC
+ 149  OBEX_ACP_EXEC
+ 150  DCF_SEM_SD
+ 151  DISPLAY
+ 152  EFFECT
+ 153  CHLS_API_EVENT
+ 154  HLS_CW
+ 155  PTPCOM_EXEC
+ 156  PTPCOM_POST
+ 157  PTPASYNC_EXEC
+ 158  SAICAS_TPC_EXEC
+ 159  SAICAS_TPC_POST
+ 160  SAICAS_OP_EXEC
+ 161  TOUCHPANEL
+ 162  TPC_LANG_EXEC
+ 163  USR_FAST_LENS_POST
+ 164  USR_FAST_TAKE_POST
+ 165  USR_FAST_DISP_POST
+ 166  USR_FAST_TAKE_EV
+ 167  C3D
+ 168  AUD_BRIDGE_POST
+ 169  REC_ART_POST
+ 170  REC_EXEC_EXT
+ 171  C3D_EXE_BRIDGE
+ 172  REC_VIEW_ART_POST
+ 173  SPC_API_EXEC
+ 174  ISEQ_MAIN
+ 175  ISEQ_IMG_CM
+ 176  ISEQ_IMG_CS
+ 177  ISEQ_CPU
+ 178  WIFI_REMOCON_THROUGH_EXE
+ 179  MDET_CALC_FLAME_VECTOR_P
+ 180  AVM_FILE_IF
+ 181  HDMI_AUD_RESP
+ 182  FCS_IP_EXEC
+ 183  FCS_IP_POST
+ 184  CONTEST_CPU0
+ 185  MVP_POST
+ 186  ISEQ_MAIN_POST
+ 187  REC_EXEC_PRE_V1
+ 188  REC_EXEC_PRE_I1
+ 189  REC_EXEC_PRE_I2
+ 190  TAKE_FUNC_IMDFUNC
+ 191  TAKE_IMDFUNC
+ 192  DBG_OUT
+ 193  AUD_BRIDGE_EXEC
+ 194  SHELL
+ 195  FMEMEXEC
+ 196  FMEMPOST
+ 197  OND_FMEMPOST
+ 198  DBS_FMEMPOST
+ 199  QIFIMDF_RES1
+ 200  QIFIMDF_RES2
+ 201  QIFIMDF_RES3
+ 202  QIFIMDF_RES4
+ 203  QIFIMDF_RES5
+ 204  QIFIMDF_RES6
+ 205  QIFIMDF_RES7
+ 206  QIFIMDF_RES8
+ 207  IMDFRES1_PRIVT
+ 208  IMDFRES2_PRIVT
+ 209  IMDFRES3_PRIVT
+ 210  IMDFRES4_PRIVT
+ 211  IMDFRES5_PRIVT
+ 212  IMDFRES6_PRIVT
+ 213  IMDFRES7_PRIVT
+ 214  IMDFRES8_PRIVT
+ 215  IMDFRES1_LOCAL
+ 216  IMDFRES2_LOCAL
+ 217  IMDFRES3_LOCAL
+ 218  IMDFRES4_LOCAL
+ 219  IMDFRES5_LOCAL
+ 220  IMDFRES6_LOCAL
+ 221  IMDFRES7_LOCAL
+ 222  IMDFRES8_LOCAL
+ 223  SERV_INFO
+ 224  SERV_CNTL
+ 225  USRTEST_1
+ 226  USRTEST_2
+== mbf1: 18 names, registry 0x7d9f6876
+   0  0
+   1  DBG_MESSAGE_CPU1
+   2  C3D_UPDATE
+   3  WIFI_REMOCON_PROXY_EXEC
+   4  WIFI_RELEASE_PUSH_EXEC
+   5  WIFI_MNGR_API_EXEC
+   6  AVM_COM
+   7  AVM_P1_VIDEO
+   8  AVM_P2_VIDEO
+   9  AVM_P1_AUDIO
+  10  AVM_P2_AUDIO
+  11  AVM_FILE_MAIN
+  12  AVM_FILE_MAIN2
+  13  CONTEST_CPU1
+  14  FACE_BEAUTY
+  15  C3D_EXE
+  16  MOV_AVCHD
+  17  AUD_AVCHD
+== mbf2: 18 names, registry 0x7d9f6a92
+   0  0
+   1  MOV_COMMAND
+   2  MVR_POST_ASYNC
+   3  MVR_MOVIE_COMMAND
+   4  MVR_MOVIE_POST_ASYNC
+   5  MOV_EDIT_COMMAND
+   6  MVR_MOVIE_POST_SYNC
+   7  CONTEST_CPU2
+   8  MVR_AVI_COMMAND
+   9  MVR_AVI_POST_ASYNC
+  10  MVR_IMG1_COMMAND
+  11  MVR_CALC_COMMAND
+  12  MVR_IMG2_COMMAND
+  13  MVR_POST_SYNC
+  14  MVR_ENC_COMMAND
+  15  MVR_IMG_POST_COMMAND
+  16  MVR_WIFI_COMMAND
+  17  MVR_RECVIEW_COMMAND

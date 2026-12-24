@@ -1,0 +1,163 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<map>
+	<entry>
+		<model_id>0120</model_id>
+		<name>E-300</name>
+	</entry>
+	<entry>
+		<model_id>0240</model_id>
+		<name>u-mini,Stylus V</name>
+	</entry>
+	<entry>
+		<model_id>0260</model_id>
+		<name>X500,D590Z,C470Z</name>
+	</entry>
+	<entry>
+		<model_id>0280</model_id>
+		<name>u-40,STYLUS,u[mju:]DIGITAL 500</name>
+	</entry>
+	<entry>
+		<model_id>0310</model_id>
+		<name>u-miniS,StylusVS</name>
+	</entry>
+	<entry>
+		<model_id>0320</model_id>
+		<name>uD800 / S800</name>
+	</entry>
+	<entry>
+		<model_id>0340</model_id>
+		<name>uD600,S600</name>
+	</entry>
+	<entry>
+		<model_id>0350</model_id>
+		<name>E-500</name>
+	</entry>
+	<entry>
+		<model_id>0360</model_id>
+		<name>E-330</name>
+	</entry>
+	<entry>
+		<model_id>0370</model_id>
+		<name>u720SW,Stylus720SW</name>
+	</entry>
+	<entry>
+		<model_id>0390</model_id>
+		<name>u710,Stylus710,u700,Stylus700</name>
+	</entry>
+	<entry>
+		<model_id>0400</model_id>
+		<name>E-400</name>
+	</entry>
+	<entry>
+		<model_id>0410</model_id>
+		<name>E-510</name>
+	</entry>
+	<entry>
+		<model_id>0420</model_id>
+		<name>E-3</name>
+	</entry>
+	<entry>
+		<model_id>0430</model_id>
+		<name>μ[mju:]740/750,STYLUS 740/750</name>
+	</entry>
+	<entry>
+		<model_id>0440</model_id>
+		<name>u725SW,Stylus 725SW</name>
+	</entry>
+	<entry>
+		<model_id>0450</model_id>
+		<name>u-770,STYLUS 770SW</name>
+	</entry>
+	<entry>
+		<model_id>0460</model_id>
+		<name>u760,Stylus 760</name>
+	</entry>
+	<entry>
+		<model_id>0470</model_id>
+		<name>u780,Stylus 780</name>
+	</entry>
+	<entry>
+		<model_id>0480</model_id>
+		<name>E-410</name>
+	</entry>
+	<entry>
+		<model_id>0490</model_id>
+		<name>u-790SW,STYLUS 790SW</name>
+	</entry>
+	<entry>
+		<model_id>0500</model_id>
+		<name>u-795SW,STYLUS 795SW</name>
+	</entry>
+	<entry>
+		<model_id>0510</model_id>
+		<name>u830,Stylus 830</name>
+	</entry>
+	<entry>
+		<model_id>0520</model_id>
+		<name>u[mju:]840,Stylus 840</name>
+	</entry>
+	<entry>
+		<model_id>0530</model_id>
+		<name>u[mju:]1020,Stylus 1020</name>
+	</entry>
+	<entry>
+		<model_id>0540</model_id>
+		<name>u[mju:]1010,Stylus 1010</name>
+	</entry>
+	<entry>
+		<model_id>0550</model_id>
+		<name>u[mju:]1030SW,Stylus 1030SW</name>
+	</entry>
+	<entry>
+		<model_id>0560</model_id>
+		<name>u[mju:]850SW,Stylus 850SW</name>
+	</entry>
+	<entry>
+		<model_id>0590</model_id>
+		<name>E-520</name>
+	</entry>
+	<entry>
+		<model_id>0600</model_id>
+		<name>E-30</name>
+	</entry>
+	<entry>
+		<model_id>0630</model_id>
+		<name>u1050SW/Stylus1050sw</name>
+	</entry>
+	<entry>
+		<model_id>0640</model_id>
+		<name>E-620</name>
+	</entry>
+	<entry>
+		<model_id>0650</model_id>
+		<name>u[mju:] TOUGH-6000/STYLUS TOUGH-6000</name>
+	</entry>
+	<entry>
+		<model_id>0660</model_id>
+		<name>u[mju:] TOUGH-8000/STYLUS TOUGH-8000</name>
+	</entry>
+	<entry>
+		<model_id>0670</model_id>
+		<name>u[mju:]-9000/STYLUS-9000</name>
+	</entry>
+	<entry>
+		<model_id>0680</model_id>
+		<name>E-P1</name>
+	</entry>
+	<entry>
+		<model_id>0700</model_id>
+		<name>E-P2</name>
+	</entry>
+	<entry>
+		<model_id>0720</model_id>
+		<name>u[mju:] TOUGH-6010/STYLUS TOUGH-6010</name>
+	</entry>
+	<entry>
+		<model_id>0730</model_id>
+		<name>E-600</name>
+	</entry>
+	<entry>
+		<model_id>0740</model_id>
+		<name>E-PL1</name>
+	</entry>
+</map>

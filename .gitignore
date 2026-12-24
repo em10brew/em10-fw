@@ -1,0 +1,23 @@
+# build + toolchain output — none of this is checked in
+build/
+disasm/
+unpacked/
+__pycache__/
+*.pyc
+.wine/
+xbin/
+/ghidra/
+emu-state/
+emu/em10emu
+plugins/build/
+
+# never commit firmware images, dumps, or anything pulled off a camera —
+# they're copyrighted and carry per-unit serials and calibration
+orig/
+patched/
+donors/
+*.BIN
+*.bin
+SYSDUMP*
+SD_BOOT*
+SD_REGS*
