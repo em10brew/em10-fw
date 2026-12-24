@@ -7,21 +7,52 @@ Makefile builds them with the cross GCC in `xbin/` (GCC 14.3, `mn10300-elf`).
 ## On the card
 
 ```
-C:\PLUGINS\LOAD.TXT       one .EMP name per line, '#' comments, run in that order
-C:\PLUGINS\RAWMONO.EMP    the plugins (also PARTCOL.EMP, FILMSIM.EMP)
-C:\PLUGINS\SETTINGS.TXT   written by the loader: "PARTCOL Color=Red"
+C:\PLUGINS\*.EMP          the plugins
+C:\PLUGINS\SETTINGS.TXT   written by the loader: "PARTCOL Color=Red", "PARTCOL=On"
 C:\PLUGINS\PLUGINS.LOG    written by the loader: what loaded, plugin messages
+C:\PLUGINS\STARTING.TXT   written by the loader: the plugin whose em_main is running
 ```
 
+Since adabit55 the loader finds the plugins itself (up to adabit54 it read a
+list, LOAD.TXT, which it no longer looks at). `scan` walks `C:\PLUGINS\*` with
+the firmware's findfirst (0x7DE9E823), findnext (0x7DE9E8BE) and findclose
+(0x7DE9E921), called from FILEFGND, where they go straight to the FAT layer.
+Hidden files, folders and names that start with a dot are skipped, the rest is
+sorted by name. findfirst lists long file names but fopen only opens 8.3 ones, so
+a plugin with a long name gets a card that says to rename it. Up to 32 files get
+a card and up to 16 of them load.
+
+For each file the loader reads the first seven sectors, which hold the header and
+`struct em_info`, and decides there: not a plugin, a second file with the same id,
+other firmware, an API above its own, left off after a crash, switched off. Only
+then does it read the rest, check the size and the CRC-32, rebase and start it.
+The em_info of a plugin that did not load is kept at the top of the arena for its
+card, 3552 bytes each.
+
+STARTING.TXT is the crash guard. The loader writes the file's name there before
+em_main and blanks it after the last plugin. A name in it at power-on is a plugin
+the camera did not survive: it is left off, SETTINGS.TXT gets `NAME=Crashed`, and
+the page can switch it on again. The file is always 64 bytes, because a rewrite at
+the same size reaches the card at once while a new file is lost with the hang
+(sysdump.c relies on the same thing), so the download puts a blank one on the
+card. Seen working in em10emu on the firmware's own FAT layer, not yet on a
+camera.
+
+fopen "wb" does not shorten a file, so SETTINGS.TXT and PLUGINS.LOG are padded
+with blank lines to the length they had.
+
 Setup > Homebrew is a launcher-style page the loader draws itself (since
-adabit49, `plugins/loader/hbui.c`): a card per plugin on the left (icon tile,
-title, the first setting's value, foam when it is not the first option), a
-card per plugin that did not load (with the reason the loader stopped) and a
+adabit49, `plugins/loader/hbui.c`): a card per plugin on the left (logo, name,
+the first setting's value, foam when it is not the first option, or the reason it
+did not load) and a
 Firmware card (build, plugin count, arena use, clip limit, pictures, the
 capture-hook counts) last; the chosen card's panel on the right, with the
 plugin's description and its settings; key hints at the bottom. In the list
 Up/Down choose (wrapping) and OK opens the plugin's settings; there Up/Down
-choose a setting, Left/Right step its value and MENU goes back to the list.
+choose a setting, Left/Right step its value and MENU goes back to the list. The
+first row, Load at start, switches the plugin on or off from the next power-on;
+OK lands on the row below it. When two active plugins list the same part of the
+image processor under `uses`, both cards say Clash.
 MENU in the list leaves the page (since adabit50; adabit49 used Right/OK to
 open, OK to go back and Left to leave). OK and MENU do not come through the
 Setup key table: the page's list class installs its own other-key handler
@@ -124,8 +155,8 @@ before going to the camera.
 
 ## System dump (SYSDUMP.EMP)
 
-Writes what the update BIN does not hold to C:\PLUGINS\. Add `SYSDUMP.EMP` to
-LOAD.TXT, pick a stage under SysDump on the Homebrew page and take one
+Writes what the update BIN does not hold to C:\PLUGINS\. It starts switched off:
+set Load at start to On, restart, pick a stage under SysDump on the Homebrew page and take one
 picture; a stage runs once per power-on, in the rec task. Switch off before
 taking the card out. `tools/sysdump.py DIR [-x OUT]` lists and splits the
 record files.
@@ -220,16 +251,27 @@ view and the menus. The padding at the end of block 00 is not free:
 
 ## Format and SDK
 
-`plugins/sdk/em10.h` is the interface (API 6; the loader takes plugins of
-every earlier API, and `emp.py PLUGIN.elf OUT.EMP [API]` writes the oldest
-one the plugin needs into its header: 3 unless given); `em_main(api, self)` fills `self` (name, settings, `on_ycc`, and
-`on_raw` for the raw frame, called first). API 6 adds `title`, `desc` and
-`icon` for the Homebrew page at the end of `struct em_plugin`; a plugin sets
-them only when `api->version >= 6`, because an older loader's struct ends
-before them, so the same EMP still loads on adabit48 and earlier. `tools/emp.py` packs an ELF linked with
+`plugins/sdk/em10.h` is the interface (API 8; the loader takes plugins of
+every earlier API); `em_main(api, self)` fills `self` (settings, `on_ycc`, and
+`on_raw` for the raw frame). Every plugin's `on_raw` runs before any `on_ycc`,
+since a raw plugin rebuilds the picture and the files load by name. A newer
+callback is set only when `api->version` has it, because an older loader's struct
+ends before it.
+
+`plugins/sdk/emp.py PLUGIN.elf plugin.toml OUT.EMP` packs an ELF linked with
 `plugins/sdk/plugin.ld` and `ld -q` into EMP1: header, text (code + rodata,
 linked at 0), data (linked at 0x10000000), and one u32 per absolute word to
-rebase. It refuses relocations it cannot rebase.
+rebase. It refuses relocations it cannot rebase. The first 3552 bytes of text are
+`struct em_info`: the CRC-32 of the file, the id, name, version, author,
+description, up to four firmware names ("E-M10 1.4"), the parts of the camera it
+uses, and the logo at 46 and 60 pixels in 15 colors. The header's last word is that
+size, or 0 in a plugin from before API 8, which still loads and shows its file name
+or `title` and `icon`. Loaders before API 8 ignored that word, so a new EMP that
+asks for API 7 or less loads there too.
+
+API 8 also has number settings (`EM_RANGE`: count 0, and the value is a step
+between a minimum and a maximum) and `on_setting(row)`, called for each row when
+the saved values are in and then at each change.
 
 ## The Immich uploader (in progress)
 
@@ -242,8 +284,20 @@ want to pick it up, say so on the wiki.
 
 ## Testing
 
+`python3 plugins/test/loadtest.py` is the loader's own work, a dozen cards at the
+same time: the default set, all eight on, damaged and foreign files, switching off
+and on across restarts, a plugin that hangs, number settings, clashes, 40 files,
+plugins from before API 8 and an empty folder, with two of them on a FAT image
+through the firmware's own SD driver. `emurun.py` picks the build and stops if the
+unpacked blocks em10emu runs do not have the loader from `plugins/build` in them.
+
+`python3 plugins/test/hwtest.py` runs HWCOL, HWKEY and FLAT: self-test command 4
+calls the loader's YC stage hook on a register image in RAM, and what the plugin
+leaves there has to match the host build. SYSDUMP's Info, Boot and Rom stages run
+there too.
+
 `python3 plugins/test/selftest.py [--plugin NAME] [photo] [Setting=Option …]`
-boots the newest patched build in em10emu, loads a 384×288 picture (and for
+boots the build in em10emu, loads a 384×288 picture (and for
 raw plugins a 12-bit RGGB raw frame made from it) into RAM, has the loader
 run the plugin on it from the Homebrew page, and compares the result with the
 same plugin built for the host: they must match byte for byte (out/emu.png,
@@ -302,6 +356,7 @@ Builds and what happened on the camera:
 | adabit48 | 47 with guides.py growing the backdrop through the prints' shadows and edges, artsub cut at x 182 | camera (test 31, 2026-10-14): ART guides clean, menus and panel right; on the camera |
 | adabit49 | 48 + the Homebrew page drawn by the loader (hbui.c: plugin list, panels, settings with Left/Right, failed plugins, Firmware card), Left and OK hooked on the page, API 6 (`title`, `desc`, `icon`) | emulator: every state, settings saved on leaving, four self-tests byte-identical, hooktest passes; camera (test 32, 2026-10-14): works |
 | adabit50 | 49 with MENU to go back and leave, OK only to open a plugin's settings (the list's own other-key handler hooked) | emulator: every key path, settings saved, self-tests and hooktest pass; camera (test 33, 2026-10-14): works; on the camera |
+| adabit55 | 53's blocks with a new loader and nothing else changed (`tools/swaploader.py`: two bytes outside the loader's slots differ, the addresses of two page strings). API 8: plugins found on the card, em_info, on/off, crash guard, checksums, 16 plugins | emulator: loadtest, selftest, hwtest and hooktest pass; not flashed |
 
 All three failures had one cause: c_start copies block 00 into RAM section by
 section (table at 0x7D9988E8, `{end, start, flash, dst}`) and skips the

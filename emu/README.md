@@ -113,7 +113,8 @@ access.
 `EMU_SD=dir` stands in for the card under `C:\PLUGINS\`: the firmware's
 fopen/fread/fwrite/fclose (hooked at their entry, before the call is passed
 to the FILEFGND task) serve `dir/PLUGINS/<name>`, names matched without
-case; any other path or handle goes to the firmware. Because the hook sits
+case, and findfirst/findnext/findclose list `C:\PLUGINS\*`; any other path
+or handle goes to the firmware. Because the hook sits
 before that hand-off, a file call from the wrong task works here and can
 still hang the camera (it did, from the Homebrew page's data callback).
 `EMU_LOAD=file@addr,…` copies files into RAM after the firmware is loaded.

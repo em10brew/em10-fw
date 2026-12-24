@@ -335,6 +335,7 @@ static void outline_ev(cpu_t *c)
 static FILE *sd_files[16];
 #include <dirent.h>
 #include <strings.h>
+#include <sys/stat.h>
 
 static void rd_str(uint32_t a, char *buf, int n)
 {
@@ -413,6 +414,54 @@ static int sd_fclose(cpu_t *c)
 	return 1;
 }
 
+/* findfirst(pattern a0, 280-byte block a1) -> d0 handle, findnext(block a0,
+ * handle d0) -> d0 0 while there is more, findclose(d0), for C:\PLUGINS\*
+ * under EMU_SD. The block: attributes at 0, size at 0x10, name at 0x18. */
+#define SD_FIND 0x5E000000u
+static DIR *sd_dir;
+
+static int sd_find_entry(uint32_t block)
+{
+	struct dirent *e = readdir(sd_dir);
+	struct stat st;
+	if (!e || fstatat(dirfd(sd_dir), e->d_name, &st, 0)) return -1;
+	mem_wr(block, S_ISDIR(st.st_mode) ? 0x10 : 0x20, 4);
+	mem_wr(block + 0x10, st.st_size, 4);
+	size_t n = strlen(e->d_name);
+	for (size_t i = 0; i <= n && i < 256; i++) mem_wr(block + 0x18 + i, e->d_name[i], 1);
+	return 0;
+}
+
+static int sd_findfirst(cpu_t *c)
+{
+	const char *dir = getenv("EMU_SD");
+	char path[256], host[4096];
+	if (!dir) return 0;
+	rd_str(c->regs[REG_A0], path, sizeof path);
+	if (strcasecmp(path, "C:\\PLUGINS\\*")) return 0;
+	snprintf(host, sizeof host, "%s/PLUGINS", dir);
+	if (sd_dir) closedir(sd_dir);
+	sd_dir = opendir(host);
+	c->regs[REG_D0] = sd_dir && !sd_find_entry(c->regs[REG_A0 + 1]) ? SD_FIND : ~0u;
+	return 1;
+}
+
+static int sd_findnext(cpu_t *c)
+{
+	if (c->regs[REG_D0] != SD_FIND || !sd_dir) return 0;
+	c->regs[REG_D0] = sd_find_entry(c->regs[REG_A0]);
+	return 1;
+}
+
+static int sd_findclose(cpu_t *c)
+{
+	if (c->regs[REG_D0] != SD_FIND || !sd_dir) return 0;
+	closedir(sd_dir);
+	sd_dir = NULL;
+	c->regs[REG_D0] = 0;
+	return 1;
+}
+
 /* Key events reach the app through 0x7D9B12A2 (code d0: 0x0200xxxx press,
  * 0x0201xxxx release; `app key o` posts 0x0004). hle_key_override makes the
  * next OK press and release carry another code. */
@@ -443,6 +492,9 @@ static const chook_t chooks[] = {
 	{ 0x7DE9DA47, 0x7DE9DAD0, sd_fread },
 	{ 0x7DE9D941, 0x7DE9D9CA, sd_fwrite },
 	{ 0x7DE9D8C7, 0x7DE9D93E, sd_fclose },
+	{ 0x7DE9E823, 0x7DE9E8BB, sd_findfirst },
+	{ 0x7DE9E8BE, 0x7DE9E91E, sd_findnext },
+	{ 0x7DE9E921, 0x7DE9E97C, sd_findclose },
 	{ 0x7D9B12A2, 0, key_post },
 };
 

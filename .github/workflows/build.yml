@@ -1,0 +1,74 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libjpeg-dev libsdl2-dev
+      - run: make -C emu -j4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: em10emu
+          path: emu/em10emu
+
+  openkernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: em10brew/em10-toolchain@v1
+      - run: |
+          mkdir xbin
+          ln -s "$RUNNER_TEMP/mn10300-elf/bin" xbin/bin
+          make -C openkernel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openkernel
+          path: |
+            openkernel/build/kernel.bin
+            openkernel/build/kernel.elf
+
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # oly_http, oly_scsi and parse_hex are Python 2
+      - run: python3 -m compileall -q -x 'oly_http|oly_scsi|parse_hex' tools emu
+      - run: |
+          for f in setup.sh tools/*.sh openkernel/*.sh; do
+            echo "$f"
+            bash -n "$f"
+          done
+
+  # everything a firmware build and a card need from the other repos
+  loader-and-plugins:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: em10brew/em10-loader
+          path: em10-loader
+      - uses: actions/checkout@v4
+        with:
+          repository: em10brew/em10-plugins
+          path: em10-plugins
+      - uses: em10brew/em10-toolchain@v1
+      - run: pip install pillow
+      - run: |
+          make -C em10-loader BUILD=ci-$(git -C em10-loader rev-parse --short HEAD)
+          make -C em10-plugins -j4
+          mkdir -p out/loader out/PLUGINS
+          cp em10-loader/build/loader.{text,data,hbui,sym} out/loader/
+          cp em10-plugins/build/*.EMP out/PLUGINS/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: loader-and-plugins
+          path: out

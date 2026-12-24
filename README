@@ -68,6 +68,7 @@ The rest of the project lives in sibling repos under this org:
                  Channel": installed once, then runs code off the SD card)
   em10-plugins   the plugins themselves
   em10-exploit   how you get code running in the first place
+  em10-toolchain the C compiler for the camera
 
 Building
 --------
@@ -77,8 +78,8 @@ Building
 downloads a clean 1.4 firmware image from a community mirror, verifies its hash,
 builds the unpacker, builds the mn10300-elf binutils, and writes the annotated
 disassembly. (It does not build the mn10300-elf *compiler*. You only need that
-to build the loader and plugins from source, and the release ships those
-pre-built.) It needs g++, gcc, curl, xz and python3. Nothing it downloads is
+to build the loader, the plugins or the open kernel, and em10-toolchain has one to
+download.) It needs g++, gcc, curl, xz and python3. Nothing it downloads is
 checked in; the repo only carries what was written by hand. Then:
 
     python3 tools/mkdb.py     # disasm/fw.db -- functions, xrefs, strings
