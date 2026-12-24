@@ -208,8 +208,15 @@ Tried in em10emu: a one-block image with addr 0x40000000 and a 0x20000-byte
 payload is accepted, the destination translates to 0x80000000 so the write runs
 in mode 0x109, the guard passes it, `TYPE_FIRMUP_WRITE_USR` erases and writes
 over the first stage, and the updater reports `Seikou`. On a camera that is the
-brick, with only the 2 KiB mask ROM below it. `tools/cardfw.py` refuses
-nothing, so check the addresses by hand.
+brick, with only the 2 KiB mask ROM below it. `tools/cardfw.py`
+refuses to verify or pack such an image.
+
+The window bits don't matter to the write. The erase (0x7D971B8C) and the program
+(0x7D9B40D3) both strip the address to its low 28 bits, like the read, so
+0x00000000, 0x50000000 and 0x80000000 are the first stage as well. A check on
+`addr < 0x40300000` alone misses those. `'L'` and `'F'` blocks never get there:
+the writer routes them by device letter to a message queue (0x7D9B3B11,
+0x7D9B3AFD), whatever their kind byte or address says.
 
 `S113????.BIN` is the supported way to replace the boot region: a raw
 0x60000-byte image, no block header, with `"BO"` at offset 0x5FFF8 (the
@@ -242,6 +249,14 @@ tools/cardfw.py verify FILE        # every check the camera runs
 tools/cardfw.py unpack FILE DIR    # blocks.txt + descrambled payloads
 tools/cardfw.py pack DIR OUT       # rebuild, re-checksum, re-scramble
 ```
+
+`verify` and `pack` refuse a file with any block whose write range, header and
+tail included, touches flash below 0x40300000 through any address window or by
+wrapping around. They name the block and its addresses, write nothing and exit 1.
+`--allow-boot-write` does it anyway with a warning, for packing boot images on
+purpose. `unpack` only warns. `'L'` and `'F'` blocks are exempt. `pack` always
+writes a body header (`'E'`, model 0x1130), so it can't rebuild a lens file, and it
+checks the address as a body one.
 
 It round-trips the stock BIN byte-for-byte and verifies the adabit builds, and
 the camera's own code agrees with it: on the corrupt file below the firmware
