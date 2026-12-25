@@ -418,13 +418,24 @@ static int sd_fclose(cpu_t *c)
  * handle d0) -> d0 0 while there is more, findclose(d0), for C:\PLUGINS\*
  * under EMU_SD. The block: attributes at 0, size at 0x10, name at 0x18. */
 #define SD_FIND 0x5E000000u
-static DIR *sd_dir;
+static struct dirent **sd_dir;
+static int sd_count, sd_next;
+static char sd_host[4096];
+
+static void sd_find_free(void)
+{
+	while (sd_count > 0) free(sd_dir[--sd_count]);
+	free(sd_dir);
+	sd_dir = NULL;
+	sd_next = 0;
+}
 
 static int sd_find_entry(uint32_t block)
 {
-	struct dirent *e = readdir(sd_dir);
+	struct dirent *e = sd_next < sd_count ? sd_dir[sd_next++] : NULL;
 	struct stat st;
-	if (!e || fstatat(dirfd(sd_dir), e->d_name, &st, 0)) return -1;
+	char file[4096 + 256];
+	if (!e || (snprintf(file, sizeof file, "%s/%s", sd_host, e->d_name), stat(file, &st))) return -1;
 	mem_wr(block, S_ISDIR(st.st_mode) ? 0x10 : 0x20, 4);
 	mem_wr(block + 0x10, st.st_size, 4);
 	size_t n = strlen(e->d_name);
@@ -435,13 +446,14 @@ static int sd_find_entry(uint32_t block)
 static int sd_findfirst(cpu_t *c)
 {
 	const char *dir = getenv("EMU_SD");
-	char path[256], host[4096];
+	char path[256];
 	if (!dir) return 0;
 	rd_str(c->regs[REG_A0], path, sizeof path);
 	if (strcasecmp(path, "C:\\PLUGINS\\*")) return 0;
-	snprintf(host, sizeof host, "%s/PLUGINS", dir);
-	if (sd_dir) closedir(sd_dir);
-	sd_dir = opendir(host);
+	snprintf(sd_host, sizeof sd_host, "%s/PLUGINS", dir);
+	sd_find_free();
+	/* by name: the host's own order differs from one disk to the next */
+	if ((sd_count = scandir(sd_host, &sd_dir, NULL, alphasort)) < 0) sd_dir = NULL, sd_count = 0;
 	c->regs[REG_D0] = sd_dir && !sd_find_entry(c->regs[REG_A0 + 1]) ? SD_FIND : ~0u;
 	return 1;
 }
@@ -456,8 +468,7 @@ static int sd_findnext(cpu_t *c)
 static int sd_findclose(cpu_t *c)
 {
 	if (c->regs[REG_D0] != SD_FIND || !sd_dir) return 0;
-	closedir(sd_dir);
-	sd_dir = NULL;
+	sd_find_free();
 	c->regs[REG_D0] = 0;
 	return 1;
 }
