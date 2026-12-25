@@ -154,6 +154,62 @@ the camera (Red keeps the reds).
 Tuned on the laptop with the same C (plugins/test/ref.c) on real shots
 before going to the camera.
 
+## Keystone (KEYSTONE.EMP, API 8, emulator only)
+
+Straightens a building the camera was tilted up at. Vertical and Horizontal, -30%
+to 30%, say how much narrower the far edge is (+ is the top or the right side).
+Each is two passes over the picture, one along each axis, so perspective's squash
+is undone as well as its lean. The corners are cropped, nothing is black.
+
+It works in place, because a second 32 MB picture fits nowhere: every pass only
+enlarges, so walking in from the edges towards its fixed point never reads what
+was already written. Only luma is interpolated, color is the nearest pair's. A warp
+must not run twice, so each part marks itself in `begun`.
+
+## Film negatives (NEGATIVE.EMP, API 8, emulator only)
+
+Turns a photographed negative into a positive. Film Off, Color or B&W; Contrast;
+Brightness -5 to 5; Measure Each or Hold (Hold keeps the last picture's
+measurement, for a roll that matches). It samples about 4000 pixels of the middle
+80%, takes the clear and the dense end of each of R, G and B with 1 in 256 left out,
+undoes the density between them (value^-1.5) and searches a gamma that puts the mean
+at 112. Each channel's table holds its share of Y, Cb and Cr packed in one word, so a
+pixel is three lookups and two additions and no multiply.
+
+The JPEG's blue channel is close to 0 through an orange base, and what is clipped
+there gives the whites a violet cast. White balance on the clear film base first, and
+use Muted or Natural. The film has to fill the middle of the frame: the holder and
+bare light count as film.
+
+## Raw exposure (RAWEXPO.EMP, API 8, emulator only)
+
+Draws on the JPEG how the raw file is exposed, for RAW+JPEG. A histogram of the
+photosites in stops below clipping (10 stops, 4 bars each), ROOM (stops until the
+brightest 1 in 1000 of the first color to get there clips), CLIP (percent clipped of
+the worst color) and stripes over 16 x 16 squares that hold a clipped photosite.
+`on_raw` reads 2 rows of every 8 and checks all of their photosites for clipping,
+while the histogram and ROOM get 2 in 10 of them; `on_ycc` draws. Black 256 and
+clipping 4080 are taken as fixed: 4080 is RawTherapee's figure for the E-M10, and
+neither has been measured on this one. ISO 100 (LOW) may clip elsewhere. KEYSTONE
+runs before it and moves the picture, so the stripes are off when both are on.
+
+## What the three cost
+
+Per picture, on top of the forced route and saving (about 8 s). Estimates, not
+measured on a camera: a 4608 x 3456 picture at the camera's buffer addresses in
+em10emu with a counter on the plugin's instructions, multiplies and uncached
+accesses, multiplies at 270 ns, uncached at 1.2 us, and 19 to 29 ns for everything
+else per instruction, which is what the same count gives for PARTCOL (6.9 s) and
+RAWMONO (3.2 s) from their times on the camera. Work split evenly over three cores.
+
+| plugin | instructions | multiplies | estimate |
+|---|---|---|---|
+| KEYSTONE, one axis | 779 M | 24 M | 7 to 10 s |
+| KEYSTONE, both | 1790 M | 58 M | 17 to 23 s |
+| NEGATIVE Color | 648 M | 0.2 M | 4 to 6.5 s |
+| NEGATIVE B&W | 146 M | 0.1 M | 1 to 1.5 s |
+| RAWEXPO (one core), nothing clipped / a third clipped | 40 / 103 M | 0 / 1 M | 1 / 2.5 to 3.5 s |
+
 ## System dump (SYSDUMP.EMP)
 
 Writes what the update BIN does not hold to C:\PLUGINS\. It starts switched off:

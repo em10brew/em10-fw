@@ -288,7 +288,8 @@ class Tests:
             'loader': sorted(L.SCENARIOS, key=lambda f: f.__name__ not in ('toggle', 'crash', 'numbers', 'fat')),
             'callbacks': [self.script('hooktest.py', 'focus'), self.script('hooktest.py', 'flat')]
                          + [self.script('selftest.py', '--plugin', p)
-                            for p in ('partcol', 'filmsim', 'rawmono', 'template', 'rawmono+filmsim')]
+                            for p in ('partcol', 'filmsim', 'rawmono', 'template', 'rawmono+filmsim',
+                                      'keystone', 'negative', 'rawexpo')]
                          + [self.register(H.dump, s, f'SYSDUMP {s}') for s in H.DUMPS]
                          + [self.register(H.hw, i, ' '.join(map(str, H.CASES[i][:2]))) for i in range(len(H.CASES))],
             'shots': [self.script('shoottest.py')],
