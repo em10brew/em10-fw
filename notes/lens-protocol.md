@@ -341,8 +341,7 @@ Most builders pick between two type bytes that differ only in the low nibble:
   over a 6-byte-per-device array at ~0x606BB450).
 - `FUN_7DAAA272(dev)` tests the device's **Four Thirds version** word
   (`u16` array at 0xA0A650E6, the `LENS_INFO_FOURTHIRDS.version` field):
-  false for exactly `0x0B0A`, otherwise true if a low bit of the version is
-  set. 0x7DAAA291 reports the same word, mapping `0x0B0A` → `0x1000`.
+  false for exactly `0x0B0A`, otherwise true if a bit of 0x0A is set. 0x7DAAA291 reports the same word, mapping `0x0B0A` → `0x1000`.
 
 So `0x_0` is the old Four Thirds generation and `0x_1` the newer/mFT one, and
 `0x0B0A` is a specific legacy version the firmware special-cases throughout.
@@ -781,7 +780,10 @@ Separately from the pages above, the askdata parser keeps a 16-bit **type word**
 per device at RAM `0xa0a650e6 + 2*device` (0x7daa94cc, two bytes straight out of
 a reply; 0x0b0a is what attach/detach initialise it to, i.e. nothing known).
 `api_rec_Judge_Fourthirds_Lens` (0x7dba1f75 -> 0x7daaa272) reads it and answers
-"Four Thirds lens" when **bit 0x400** is set and the word is not 0x0b0a; a
+yes when a bit of **0x0A** is set (`btst 10`) and the word is not 0x0b0a. The
+same answer picks the Micro Four Thirds start-up (0x7DAA1B51) and allows
+live-view sync, and em10emu's lens (word 0x130a) gets it while stock firmware
+still offers C-AF, so by itself it does not mean an old Four Thirds lens. A
 second reader (0x7daaa291) turns the 0x0b0a case into 0x1000. That answer is
 `Shooting::isFtsLensMount`, which the body uses to take C-AF and All-target AF
 away — see `autofocus.md`, which is also why a smart EF adapter (it answers as a
@@ -810,11 +812,44 @@ Everything above is reachable at runtime without flashing:
 - The shell needs the engineering UART (opening the body) or the Wi-Fi telnet
   path in `system.md`.
 
-For the emulator: `emu/gpio.c` holds pin 0x14 low, i.e. **no lens mounted**,
-and its own note says start-up stops after `"F1j"`, the lens set-up reply,
-because there is no lens model. §2 and §7 are what a model would need —
-0x9BB00000's register file, the 0xA5/0xA6 handshake, and a reply for the
-connect probe — and §6 is what it would have to answer once running.
+In em10emu, `EMU_LENS=1` mounts a simulated lens (`emu/lens.c`,
+`emu/README.md`) and `EMU_LENS_LOG=1` prints every command the body sends it.
+It is built from the body's parsers, so it confirms the body's half of this
+file and nothing about a real lens.
+
+### What the body sends a Micro Four Thirds lens (traced in em10emu)
+
+Start-up, in order: probe, `B0 F2`, `C0 F6` (version, kbps), `C0 F4`
+(high speed), `A0 F5`, `C1 F9`, `C3 F0` (the character page), `C2 F3`,
+`C1 FE`, `81 E4`, `C1 01`, `C1 D0` (with the motor-zoom flag), `C1 02`,
+`C1 2F`, `60 F0`, `C1 80`, then `B1 88` to start live-view sync. From there
+`C1 80` reads the status every other frame. Entering the menu ends sync with
+`B1 89`; without it the status is read every 100 ms.
+
+- **The `C3 F0` page's length is checked** (0x7DAAB688) against its own zoom
+  and aperture counts, fault 0x14001003 when it is wrong.
+- **A reply's last byte is not delivered** for `C_` and `8_` commands (§3).
+- **Sync needs the mechanics controller**: 0x7DA951B1 refuses to start or stop
+  the sync generator (0x9BA00174-0x9BA00240) when its state register
+  (0x9BA00198) is not what it expects, fault 0x15008002, and start-up then
+  waits for ever.
+- **Focus goes out as `60 80`** (§8), mode 3 or 4 to move and FF to stop, for
+  the AF as well. Selecting MF sends mode 6, once.
+- **The connection only needs pin 0xA5 low** and a probe without an error bit.
+
+### The gate on every request (0x7DAB8093)
+
+It can finish a request with status 0 without sending anything:
+
+- focus modes 2, 3, 4, 8, 0x60 and 0x65 while **status bit 15 is clear** (the
+  lens is not ready), unless 0x606C4B52 is set. The list is at 0x7DBD3564;
+- focus modes 1-7, 0x800-0x801, 0x1000-0x1002 and moving 0x60s while **status
+  bit 28 is set**;
+- mode 0x60 while sync is off, and everything but class 0 with no lens.
+
+On stock firmware, `lens trouble set 1` (clears bit 15) and `lens focus 4 14`
+print `STATUS 0`, `RESULT 0` with no command on the bus. So status 0 does not
+mean that a lens moved.
 
 ## 12. What is not established
 

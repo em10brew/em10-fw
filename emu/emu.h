@@ -189,12 +189,26 @@ void gpio_init(void);
 void mec_init(void);
 void mec_tick(void);
 uint64_t mec_next_event(void);
+int lens_present(void);   /* EMU_LENS */
+void lens_init(void);
+void lens_tick(void);
+uint64_t lens_next_event(void);
+void lens_ring(int n);
+void lens_zoom(int n);
 void fe_init(void);
 void fe_tick(void);
 uint64_t fe_next_event(void);
 void dcon_init(void);
 void sd_init(void);
 int sd_present(void);
+void sd_card_irq(void);  /* look at the Wi-Fi chip's interrupt again */
+void wlan_init(void);
+int wlan_present(void);
+int wlan_irq(void);
+int wlan_cmd(int idx, uint32_t arg, uint32_t *rsp);
+void wlan_data(uint8_t *b, uint32_t n, int write);
+void wlan_tick(void);
+uint64_t wlan_next_event(void);
 void eng_init(void);
 void eng_tick(void);
 void eng_frame(void);

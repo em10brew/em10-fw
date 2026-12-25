@@ -25,7 +25,7 @@ takes C-AF away: in the AF Mode list `C-AF` and `C-AF+TR` go grey while `S-AF`,
    reply (parser 0x7daa94cc, from the askdata handler 0x7dabb189; 0x0b0a is the
    "nothing mounted" value it is initialised to).
 2. `api_rec_Judge_Fourthirds_Lens` (0x7dba1f75 -> 0x7daaa272) returns 1 when
-   that word has **bit 0x400** and is not 0x0b0a, and `isFtsLensMount`
+   that word has a bit of **0x0A** (`btst 10`) and is not 0x0b0a, and `isFtsLensMount`
    (`OlyHfwOpeShoot`, 0x7dfdd54c) is that plus
    `api_rec_Get_Lens_DeviceInformation` succeeding.
 3. `initFocusModeSubAppModuleFocusChange` (0x7e20f9d0) and

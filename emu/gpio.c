@@ -78,7 +78,7 @@ static const struct { int pin, level; const char *what; } inputs[] = {
 	 * active low with pull-ups, all high on the camera at rest */
 	{ 0x3D, 1, "shutter button, second stage (key 0x101, TRIG2)" },
 	{ 0x0E, 1, "key 0x1215" }, { 0x17, 1, "key 0x120A" },
-	{ 0x14, 0, "key 0x121C, the lens mount switch: 1 is a lens on the mount, which the firmware then waits for" },
+	{ 0x14, 0, "key 0x121C, the lens mount switch: 1 is a lens on the mount, set by EMU_LENS (lens.c)" },
 	{ 0x18, 1, "key 0x1209" }, { 0x19, 1, "key 0x0B" }, { 0x1A, 1, "key 0x87, playback" },
 	{ 0x1D, 1, "key 0x2302" },
 };
@@ -159,9 +159,8 @@ void gpio_init(void)
 	/* EMU_DUMP_PINS=1 with EMU_DUMP: the camera's own pins (SD_REGS.BIN,
 	 * read in P with the rear monitor on, a lens mounted and a card in). A
 	 * pad that reads 1 over an output latch of 0 is an input something
-	 * outside holds high. Off by default: with them the firmware finds a
-	 * lens on the mount and waits for its answer (start-up stops after
-	 * "F1j", the lens set-up reply), and there is no lens model. */
+	 * outside holds high. Off by default: that camera had a lens on, and
+	 * without EMU_LENS=1 nothing here answers for it. */
 	static uint8_t snap[0x2000];
 	if (getenv("EMU_DUMP_PINS") && hle_dump_record("SD_REGS.BIN", 0x9B800000, snap, sizeof snap)) {
 		int n = 0;
@@ -174,6 +173,7 @@ void gpio_init(void)
 		logmsg("dump: %d input pins held high as on the camera\n", n);
 	}
 	for (size_t i = 0; i < sizeof inputs / sizeof *inputs; i++) level[inputs[i].pin] = inputs[i].level;
+	if (lens_present()) level[0x14] = 1;
 	/* EMU_PIN=pin=level[,…] (hex pin): force more input levels */
 	for (const char *e = getenv("EMU_PIN"); e && *e;) {
 		char *q;

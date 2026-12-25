@@ -76,8 +76,8 @@ camera does: its language and settings (the menus come up in English, Custom
 Menu on, SCN on the scene and ART on the filter last chosen), and of the first 41 flash operations of a
 boot 39 are the camera's own (address, destination, size, from its READ log;
 the other two are the same reads in the other order). `EMU_DUMP_PINS=1` adds
-the camera's input pin levels (SD_REGS.BIN); they include a mounted lens,
-which is not modelled, so start-up then waits for the lens for ever.
+the camera's input pin levels (SD_REGS.BIN). That camera had a lens on, so
+add `EMU_LENS=1` (below).
 The dump holds that camera's serial numbers and stored Wi-Fi settings; keep
 it out of git (`patched/` is ignored).
 
@@ -110,6 +110,27 @@ The firmware's own driver initialises the card, its FAT layer mounts it,
 the shooting screen counts the free shots, and FILEFGND reads and writes
 files on it. `EMU_SD_LOG=1` logs commands and transfers, `=2` every register
 access.
+`EMU_WLAN=ssid[:passphrase][,ssid2…]` powers the Wi-Fi chip (`emu/wlan.c`), a
+Broadcom BCM43362 on the SD host's second port, with these access points in
+range (`EMU_WLAN=1` is one open network, emunet). The camera's own driver finds
+it, downloads its firmware into it and runs it. The firmware image is not
+executed: the chip's end of the protocol is written from the driver's side and
+the public Broadcom sources, so a timing or an error the model gives is not
+evidence of what the chip does. Station mode works (scan, join, WPA2
+passphrase, events, Ethernet frames) and so does the camera's own access point
+as far as coming up and going down; no phone can join it. The network is
+192.168.77.0/24 inside the emulator, with a DHCP server, a name server that
+gives every name the gateway's address, and TCP: a connection to the gateway,
+192.168.77.1, goes to the same port on this computer's 127.0.0.1, and one to
+anything else is refused. It needs no root and nothing leaves the computer.
+`EMU_WLAN_LOG=1` logs requests, events and connections (`=2` every frame and
+SDIO command), `EMU_WLAN_PCAP=file` records the frames for Wireshark,
+`EMU_WLAN_NOISE=ms` broadcasts an ARP request that often, as other hosts do,
+and `EMU_WLAN_DHCP=0` is a network without a DHCP server (`=N`, one that
+answers only N seconds after the join). To start the camera's access point from
+the console: `app key m`, `wifi mngr on`, `wifi mngr start pri`, then
+`wifi mngr number` and `wifi mngr stop`. The menu's own Wi-Fi item does not get
+that far here, because it first waits for live view to stop.
 `EMU_SD=dir` stands in for the card under `C:\PLUGINS\`: the firmware's
 fopen/fread/fwrite/fclose (hooked at their entry, before the call is passed
 to the FILEFGND task) serve `dir/PLUGINS/<name>`, names matched without
@@ -185,7 +206,29 @@ input). The firmware's key scanner then posts the four events itself
 the GUI gets its half-press and release events. No picture is taken yet:
 nothing starts the take module (`take dbginfo` on the debug shell stays at
 state Idle), and neither live-view frames nor the still pipeline exist
-below it. Pin 0x14 is the lens mount switch and is held low (no lens).
+below it. Pin 0x14 is the lens mount switch and is held low (no lens) unless
+`EMU_LENS` is set.
+
+## The lens
+
+`EMU_LENS=1` puts a simulated lens on the mount (`lens.c`): the firmware
+connects to it, reads its pages, starts live-view sync and reaches the
+shooting screen with F3.5 and S-AF where it shows MF without a lens. It has a
+focus position (0 to 2000 pulses) and a zoom encoder. In a console script
+`!ring N` turns the focus ring, which moves the focus only while the body has
+the lens in MF, and `!zoom N` sets the zoom encoder (0-7). `EMU_LENS_LOG=1`
+logs the commands and each move, `=2` every status poll as well.
+`EMU_LENS=2` is the same lens refusing direct focus moves (`B_ A2`-`A4`)
+while sync is on. `EMU_LENS_VER=hex` sets its protocol version.
+
+The lens is built from the body's side of the link: it answers what the
+body's parsers accept, and its tables, flags, speed and pulse range are made
+up. It shows what the body sends and when. It cannot show what a lens on a
+camera does with it.
+
+`mec.c` models the two sync generators only as far as the firmware needs to
+start sync. In long runs `EMU_NS_PER_INSN=2` avoids the missed live-view
+deadline (`cam 0A093000 00000597`), which happens with and without a lens.
 
 ## Playback
 

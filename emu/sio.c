@@ -424,6 +424,12 @@ void sio_tick(void)
 			next_script++;
 			continue;
 		}
+		/* "!ring N" / "!zoom N": the simulated lens's rings (lens.c) */
+		if (!strncmp(text, "!ring ", 6) || !strncmp(text, "!zoom ", 6)) {
+			(text[1] == 'r' ? lens_ring : lens_zoom)(atoi(text + 6));
+			next_script++;
+			continue;
+		}
 		if (!strncmp(text, "!post ", 6)) {
 			hle_post_override(strtoul(text + 6, NULL, 16));
 			text = "app key o";

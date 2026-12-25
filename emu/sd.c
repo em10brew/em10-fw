@@ -13,6 +13,8 @@
  * 0x044 (1 = masked), SIZE 0x04C, data port 0x060 (PIO), IO_INFO1 0x06C
  * (SDIO, write 0 to clear), SOFT_RST 0x1C0, EXT_SDIO 0x1E8, EXT_CD 0x1F0. DMA: MODE 0x00 (1 card to memory), TRG 0x04, ENDCLR 0x10,
  * STATUS 0x14, START_ADR 0x18, CNT 0x1C, BLK 0x20.
+ * Core register 0x004 picks the port: 0 the card slot, 1 the Wi-Fi chip
+ * (wlan.c), whose card interrupt is EXT_SDIO bit 0, masked by bit 8.
  * IRQs: 82 DMA end, 83 card detect (cleared at 0x99000030), 84 core.
  * The card answers as an SDHC card on the legacy bus; UHS-II registers read
  * as plain registers, so the driver finds no UHS-II link. */
@@ -28,6 +30,7 @@ static uint8_t xfer[512 * 64];        /* PIO buffer */
 static uint32_t xfer_len, xfer_pos;
 static struct { int active, write, multi, buf; uint32_t lba, blocks; } dx;  /* buf: data is xfer[] */
 static int logon;
+static int wl_read, wl_write;         /* a CMD53 data phase of the Wi-Fi chip is due */
 
 #define INFO1 core[0x38 / 4]
 #define INFO2 core[0x3c / 4]
@@ -35,8 +38,15 @@ static int logon;
 static void sd_irq(void)
 {
 	int c = (INFO1 & ~core[0x40 / 4] & 0x31d) || (INFO2 & ~core[0x44 / 4] & 0x837f);
+	if (wlan_irq()) core[0x1e8 / 4] |= 1;                  /* port 1's card interrupt, a level */
+	c = c || (core[0x1e8 / 4] & ~(core[0x1e8 / 4] >> 8) & 7);
 	irq_set(84, c);
 	irq_set(82, (dma[0x14 / 4] & 1) != 0);
+}
+
+void sd_card_irq(void)
+{
+	sd_irq();
 }
 
 static void put_rsp32(uint32_t v)
@@ -84,10 +94,41 @@ static void pio_data(const void *p, uint32_t n)
 	dx.write = 0;
 }
 
+/* a command on port 1, where the Wi-Fi chip (wlan.c) is */
+static void wlan_command(int idx, uint32_t arg)
+{
+	uint32_t r;
+	int k = wlan_cmd(idx, arg, &r);
+	INFO2 &= ~0x407f;
+	if (!k) { INFO2 |= 0x40; sd_irq(); return; }
+	put_rsp32(r);
+	INFO1 |= 1;
+	wl_read = k == 2 && !(arg >> 31);
+	wl_write = k == 2 && arg >> 31;
+	if (k == 2) INFO2 |= wl_write ? 0x200 : 0x100;
+	sd_irq();
+}
+
+static void wlan_dma(void)
+{
+	static uint8_t b[512 * 512];
+	uint32_t a = dma[0x18 / 4], n = dma[0x1c / 4] * dma[0x20 / 4];
+	if (n > sizeof b) n = sizeof b;
+	INFO2 &= ~0x300u;
+	if (wl_write) for (uint32_t i = 0; i < n; i++) b[i] = mem_rd(a + i, 1);
+	wlan_data(b, n, wl_write);
+	if (wl_read) for (uint32_t i = 0; i < n; i++) mem_wr(a + i, b[i], 1);
+	wl_read = wl_write = 0;
+	dma[0x14 / 4] |= 1;
+	INFO1 |= 4;
+	sd_irq();
+}
+
 static void command(uint32_t v)
 {
 	int idx = v & 0x3f, acmd = (v & 0x40) || app;
 	uint32_t arg = core[0x08 / 4] | core[0x0c / 4] << 16;
+	if (wlan_present() && (core[0x04 / 4] & 3) == 1) { wlan_command(idx, arg); return; }
 	if (logon) logmsg("sd: %sCMD%d arg %08x (cmd reg %04x) t=%.4f\n", acmd ? "A" : "", idx, arg, v, emu_ns / 1e9);
 	INFO2 &= ~0x407f;
 	app = 0;
@@ -209,7 +250,11 @@ static void dma_wr(void *ctx, uint32_t off, uint32_t v, int size)
 	(void)ctx; (void)size;
 	if (logon > 1) logmsg("sd: dma wr %02x = %x (pc %08x)\n", off, v, PC);
 	switch (off) {
-	case 0x04: if (v & 1) dma_run(); break;
+	case 0x04:
+		if (!(v & 1)) break;
+		if (wl_read || wl_write) wlan_dma();
+		else dma_run();
+		break;
 	case 0x10: if (v & 1) dma[0x14 / 4] &= ~1u; break;
 	case 0x30: break;                                      /* card detect ack */
 	default: dma[off / 4] = v;
@@ -266,6 +311,7 @@ void sd_init(void)
 		img_blocks = (uint64_t)ftell(img) / 512;
 		logmsg("sd: card %s, %llu MiB\n", p, (unsigned long long)(img_blocks / 2048));
 	}
+	wlan_init();
 	mem_map_io(&(mmio_t){ "sd-dma", DMA, 0x100, dma_rd, dma_wr, NULL });
 	mem_map_io(&(mmio_t){ "sd", CORE, 0x1000, core_rd, core_wr, NULL });
 }

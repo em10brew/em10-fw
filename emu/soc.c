@@ -446,6 +446,7 @@ void soc_init(void)
 	adc_init();
 	fe_init();
 	mec_init();
+	lens_init();
 	dcon_init();
 	sd_init();
 	/* input 2 held is "no card": the card-detect level follows EMU_SDIMG */
@@ -496,8 +497,10 @@ uint64_t soc_next_event(void)
 	if (dcon_next_event() < t) t = dcon_next_event();
 	if (fe_next_event() < t) t = fe_next_event();
 	if (mec_next_event() < t) t = mec_next_event();
+	if (lens_next_event() < t) t = lens_next_event();
 	if (eng_next_event() < t) t = eng_next_event();
 	if (ipu_next_event() < t) t = ipu_next_event();
+	if (wlan_next_event() < t) t = wlan_next_event();
 	if (ui_on && ui_next_event() < t) t = ui_next_event();
 	return t == UINT64_MAX ? emu_ns + 1000000 : t;
 }
@@ -546,7 +549,9 @@ void soc_tick(uint64_t insns)
 	dcon_tick();
 	fe_tick();
 	mec_tick();
+	lens_tick();
 	eng_tick();
 	ipu_tick();
+	wlan_tick();
 	if (ui_on) ui_tick();
 }
