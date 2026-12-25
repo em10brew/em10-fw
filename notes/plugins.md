@@ -380,6 +380,7 @@ Builds and what happened on the camera:
 | adabit49 | 48 + the Homebrew page drawn by the loader (hbui.c: plugin list, panels, settings with Left/Right, failed plugins, Firmware card), Left and OK hooked on the page, API 6 (`title`, `desc`, `icon`) | emulator: every state, settings saved on leaving, four self-tests byte-identical, hooktest passes; camera (test 32, 2026-10-14): works |
 | adabit50 | 49 with MENU to go back and leave, OK only to open a plugin's settings (the list's own other-key handler hooked) | emulator: every key path, settings saved, self-tests and hooktest pass; camera (test 33, 2026-10-14): works; on the camera |
 | adabit55 | 53's blocks with a new loader and nothing else changed (`tools/swaploader.py`: two bytes outside the loader's slots differ, the addresses of two page strings). API 8: plugins found on the card, em_info, on/off, crash guard, checksums, 16 plugins | emulator: loadtest, selftest, hwtest and hooktest pass; not flashed |
+| adabit56 | 55 with one fix in the loader: `fw_call` lowers the stack before it stores registers under it, so an interrupt can't overwrite them (34 bytes differ, the build name among them) | emulator: loadtest, selftest, hwtest, hooktest and shoottest pass; not flashed |
 
 All three failures had one cause: c_start copies block 00 into RAM section by
 section (table at 0x7D9988E8, `{end, start, flash, dst}`) and skips the
