@@ -183,6 +183,8 @@ static void hle_write(cpu_t *c)
  * The modules themselves are not modelled, so the one job that needs no
  * image science is done here: 0x302 to 0x302, the resize playback makes
  * from the decoded preview into the display buffer (nearest neighbour).
+ * The still's jobs run in img.c when the unit starts, since a plugin's hook
+ * may still change the registers after this call.
  * EMU_IPU_JOBS=1 logs every job's code and the input's nonzero words. */
 static void ipjob_resize(uint32_t par)
 {
@@ -214,9 +216,10 @@ static void log_ipjob(cpu_t *c)
 	if (!ctx) return;
 	uint32_t par = mem_rd(ctx + 4, 4), img = mem_rd(ctx + 8, 4);
 	if (par) ipjob_resize(par);
+	img_job(c->id, par);
 	if (!getenv("EMU_IPU_JOBS")) return;
 	logmsg("ipjob cpu%d code %08x param %08x image %08x t=%.4f\n", c->id, mem_rd(ctx + 48, 4), par, img, emu_ns / 1e9);
-	for (uint32_t o = 0; par && o < 0x130; o += 4) {
+	for (uint32_t o = 0; par && o < 0x434; o += 4) {
 		uint32_t v = mem_rd(par + o, 4);
 		if (v) logmsg("  p+%03x %08x\n", o, v);
 	}
@@ -231,67 +234,17 @@ static void log_irqreg(cpu_t *c)
 	logmsg("irq_register irq %u cpu %u level %u handler %08x\n", c->regs[0], c->regs[1], mem_rd(a0, 4), mem_rd(a0 + 4, 4));
 }
 
-/* Camera watchdog timeout (0x7DB666D2, "cam 0A243000 … 0A122018", damage
- * 0x3B83): the live-view frame handlers (0x7DB2AD3B, from the image
- * pipeline's interrupts, IRQ 8-17) kick it, and the pipeline is not modelled,
- * so it would send the camera to standby 1.5 s after power-on. Hooked after
- * the prologue, it returns through the routine's own ret. EMU_CAMWDT=1 keeps
- * the firmware's behaviour. */
-static void cam_wdt(cpu_t *c)
+/* With no lens (mount switch, GPIO 0x14, low) api_rec_Get_Lens_Trouble_Status
+ * gives 0x21, on which the GUI's three release checks (0x7E104A3F, 0x7E104ADB,
+ * 0x7E104B61) refuse the shutter with warning 0x2042A, and the camera driver
+ * (0x7DB32BDF) the exposure. These observers sit after those calls and turn
+ * 0x21 into "no trouble"; every other reader still sees no lens.
+ * EMU_LENSCHECK=1 keeps the refusal. */
+static void lens_trouble(cpu_t *c)
 {
-	(void)c;
+	if (getenv("EMU_LENSCHECK") || (c->regs[REG_D0] & 0xffff) != 0x21) return;
 	static int said;
-	if (!said++) logmsg("hle: camera watchdog expired (no live-view frames), ignored\n");
-}
-
-/* Exposure module wait for its live-view "cam adj post" (0x7DEC1DFD): with no
- * frames it times out after 2 s, logs exp 0E000036 and aborts the camera
- * (0x7DEC2333, damage 0x3B83, standby). The hook skips the abort and lets it
- * wait again. EMU_CAMWDT=1 keeps the firmware's behaviour here too. */
-static void exp_wait(cpu_t *c)
-{
-	(void)c;
-	static int said;
-	if (!said++) logmsg("hle: exposure wait timed out (no live-view frames), ignored\n");
-}
-
-/* Live-view start in the take module (0x7DAF6644) waits for the exposure
- * module's lv_start (bit 0x01) and the image sequencer on cpu2 (bit 0x04),
- * pending at 0x606C6684. The exposure module answers once the camera driver
- * has run its first frames; the sequencer's jobs go to the 0x9E000000 image
- * processor, which is not modelled, so the observer clears its pending bit
- * just before the wait is tested and live-view start completes. */
-static void lv_start(cpu_t *c)
-{
-	(void)c;
-	uint32_t p = mem_rd(0x606C6684, 4);
-	if (p & 4) {
-		static int said;
-		if (!said++) logmsg("hle: live-view start reply of the image sequencer faked\n");
-		mem_wr(0x606C6684, p & ~4u, 4);
-	}
-}
-
-/* The same replies at live-view stop (0x7DAF5FDC) */
-static void lv_stop(cpu_t *c)
-{
-	(void)c;
-	uint32_t p = mem_rd(0x606C6684, 4);
-	if (p) {
-		static int said;
-		if (!said++) logmsg("hle: live-view stop replies %x faked\n", p);
-		mem_wr(0x606C6684, 0, 4);
-	}
-}
-
-/* The take module's live-view stop and pause (0x7DAFB812, 0x7DAFBA..) wait
- * on its flag for the frame handler (0x7DAFDEE4) to report the last frame,
- * which comes through the image sequencer. The wait (0x7DAFD8BA) returns at
- * once instead. */
-static void lv_wait(cpu_t *c)
-{
-	static int said;
-	if (!said++) logmsg("hle: live-view stop wait %x skipped\n", c->regs[REG_D0]);
+	if (!said++) logmsg("hle: release check: lens trouble 21 (no lens) passed as none\n");
 	c->regs[REG_D0] = 0;
 }
 
@@ -515,11 +468,10 @@ static const hook_t hooks[] = {
 	{ 0x7DDE0D09, 0, log_ipjob, "ip job end" },
 	{ 0x7D9922AC, 0, hle_erase, "ERASE" },
 	{ 0x7D9CBA1C, 0, hle_write, "WRITE" },
-	{ 0x7DB666E8, 0x7DB66763, cam_wdt, "cam watchdog" },
-	{ 0x7DEC1E3A, 0x7DEC1E4F, exp_wait, "exp wait" },
-	{ 0x7DAF6AC4, 0, lv_start, "lv start" },
-	{ 0x7DAFD8BA, 0x7DAFD8D2, lv_wait, "lv wait" },
-	{ 0x7DAF5FDC, 0, lv_stop, "lv stop" },
+	{ 0x7E104AB7, 0, lens_trouble, "lens trouble" },
+	{ 0x7E104B3D, 0, lens_trouble, "lens trouble" },
+	{ 0x7E104BC1, 0, lens_trouble, "lens trouble" },
+	{ 0x7DB32BDF, 0, lens_trouble, "lens trouble" },
 	{ 0x7DA858F7, 0, first_display, "first display" },
 	{ 0x7E221E56, 0, outline_ev, "outline ev" },
 };
@@ -560,6 +512,17 @@ static void watch_log(cpu_t *c)
 		if ((a >> 28) != 6 && (a >> 28) != 0xa) continue;
 		logmsg("  (a%d) %08x %08x %08x %08x %08x %08x\n", i, mem_rd(a, 4), mem_rd(a + 4, 4),
 		       mem_rd(a + 8, 4), mem_rd(a + 12, 4), mem_rd(a + 16, 4), mem_rd(a + 20, 4));
+	}
+	/* EMU_WATCH_STACK=n: the code addresses among the n words above sp,
+	 * which hold the return addresses of the callers */
+	int n = getenv("EMU_WATCH_STACK") ? atoi(getenv("EMU_WATCH_STACK")) : 0;
+	if (n > 0) {
+		logmsg("  stack");
+		for (int i = 0; i < n; i++) {
+			uint32_t v = mem_rd(r[REG_SP] + 4 * i, 4);
+			if (v >= 0x7D991020 && v < 0x7EB91000) logmsg(" %08x", v);
+		}
+		logmsg("\n");
 	}
 }
 
@@ -605,7 +568,6 @@ int hle_check(cpu_t *c)
 			}
 	for (size_t i = 0; i < sizeof hooks / sizeof *hooks; i++)
 		if (c->regs[REG_PC] == hooks[i].entry) {
-			if ((hooks[i].fn == cam_wdt || hooks[i].fn == exp_wait || hooks[i].fn == lv_start || hooks[i].fn == lv_wait || hooks[i].fn == lv_stop) && getenv("EMU_CAMWDT")) return 0;
 			hooks[i].fn(c);
 			if (!hooks[i].ret) return 0; /* observer: run the routine itself */
 			c->regs[REG_PC] = hooks[i].ret;

@@ -7,7 +7,9 @@
  * start at +0x10 + 12k (1 runs, 0 stops) and a count at +0x14 + 12k in
  * 1/16384 s (4 ms is written as 0x42); when it runs out the channel stops
  * and sets bit k of +0xC4 (write 1 clears), raising IRQ 24 while the same
- * bit is set in +0xDC.
+ * bit is set in +0xDC. Channels 10-14 (starts +0x88-+0xB8, table 0x7DA64808)
+ * have a status and an enable register each, +0xC8-+0xD8 and +0xE0-+0xF0, and
+ * IRQ 25-29.
  *
  * +0xF4 / +0xF8 / +0xFC / +0x100 hold IRQ 30 / 31 / 32 / 33 asserted while
  * 1: the RTOS deferred-call queues (0x7D9DD7A1, 0x7D9DD801, 0x7D9DD861) post
@@ -33,13 +35,14 @@ static int16_t pin_at[0x800];          /* register index -> pin, -1 if none */
 static int8_t level[NPIN];             /* forced input level, -1 = loopback */
 static int16_t reg_of[NPIN];           /* pin -> register index, -1 if none */
 
-#define NTIM 10
+#define NTIM 15
 #define IRQ_GIO_TIMER 24
 static uint64_t tim_due[NTIM]; /* 0 = stopped */
 
 static void tim_irq(void)
 {
-	irq_set(IRQ_GIO_TIMER, (reg[0xc4 / 4] & reg[0xdc / 4]) != 0);
+	for (int k = 0; k < 6; k++)
+		irq_set(IRQ_GIO_TIMER + k, (reg[0xc4 / 4 + k] & reg[0xdc / 4 + k]) != 0);
 }
 
 #define SLOTS 0x7DA62FA0
@@ -102,14 +105,14 @@ static void gpio_wr(void *ctx, uint32_t off, uint32_t v, int size)
 {
 	(void)ctx; (void)size;
 	if (getenv("EMU_GPIO_LOG") && (off < 0x13c || off >= 0x1400)) logmsg("gpio wr %03x = %x (pc %08x t=%.4f)\n", off, v, PC, emu_ns / 1e9);
-	if (off == 0xc4) { reg[off / 4] &= ~v; tim_irq(); return; }
+	if (off >= 0xc4 && off <= 0xd8) { reg[off / 4] &= ~v; tim_irq(); return; }
 	if (off >= 0x1400 && off < 0x1464) { reg[off / 4] &= ~v; edge_irq(); return; }
 	int p = pin_at[off / 4], was = p >= 0 ? pin_in(p) : 0;
 	reg[off / 4] = v;
 	if (p >= 0) edge(p, was, pin_in(p));
 	if (off >= 0x1464 && off < 0x14c8) edge_irq();
 	if (off >= 0xf4 && off <= 0x100) irq_set(30 + (off - 0xf4) / 4, v & 1);
-	if (off == 0xdc) tim_irq();
+	if (off >= 0xdc && off <= 0xf0) tim_irq();
 	if (off >= 0x10 && off < 0x10 + 12 * NTIM && (off - 0x10) % 12 == 0) {
 		int k = (off - 0x10) / 12;
 		uint64_t count = reg[(off + 4) / 4];
@@ -123,7 +126,8 @@ void gpio_tick(void)
 		if (tim_due[k] && emu_ns >= tim_due[k]) {
 			tim_due[k] = 0;
 			reg[(0x10 + 12 * k) / 4] = 0;
-			reg[0xc4 / 4] |= 1u << k;
+			if (k < 10) reg[0xc4 / 4] |= 1u << k;
+			else reg[0xc8 / 4 + k - 10] |= 1;
 			tim_irq();
 		}
 }

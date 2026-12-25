@@ -51,9 +51,11 @@ What's in here
   emu/         em10emu, a system emulator for this generation. It runs the stock
                image on all three cores with the kernel, the display controller
                and an SD host, and boots to the GUI, so menus and anything drawn
-               can be checked before flashing. It does not emulate the image
-               processor or the sensor, so it can't make a picture, but it does
-               catch the kind of mistakes that otherwise cost a flash cycle.
+               can be checked before flashing. Given a raw frame it takes a
+               picture through the firmware's own capture path, with a simple
+               stand-in for the image processor, so the colors are not the
+               camera's. It catches the kind of mistakes that otherwise cost a
+               flash cycle.
 
   openkernel/  FreeRTOS V11.3.2 ported to the MN103S cores, with a uITRON
                service layer and thunks at the addresses the camera's own code

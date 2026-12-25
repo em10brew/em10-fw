@@ -146,6 +146,39 @@ recorder's on cpu2 (tasks at 0x7DE7xxxx); its start waits on cpu2 flag
 0x7DE692CB. IRQ 97 (0x7DDEDD70) is the JPEG codec's stream side at
 0x99900000: code in 0x99901008 (1 = done), bytes in 0x99901020 / 24.
 
+A still, step by step (P, no lens, followed in em10emu, 2026-12-24; the
+hardware side is what the drivers expect, not measured on a camera):
+
+- The take module's state table is at 0x7DBDA7C0, 20 bytes a state {name, entry
+  function, events, internal events, next}; `take dbginfo`'s history shows them
+  as `@state`, `eN` and `iN`. A still is Idle, RdyStart, RdyFcsRdy1/2,
+  RdyTrig2Wait, RdyFcsTake, Standby, StlRdy1/2, StlTake, StlEnd1/2 and back.
+  StlTake leaves when the flags at 0x606C64E8 are all clear.
+- The camera driver's phases (READY, TAKE, MIRROR_DOWN; cam_still_func.c) each
+  wait for a set of event bits; `cam dbginfo` prints request, post and remain,
+  and `cam dbgmon print` the order they came in. First place to look when a shot
+  hangs.
+- Shutter: the magnets close it (0x7DA911E1, lengths in 1/12 us), the position
+  switch GPIO 0xA4 has to read 1 (error 0x8905), the exposure is one drive with
+  two steps up to 60 ms and a count of 20 ms cycles above, then the X contact
+  latch 0x9B900028 has to be set (0x8903), and the motor charges it open again
+  (switch 0, 0x880A). An exposure with noise reduction repeats all of it with a
+  magnet pattern of 0, so nothing opens.
+- Read-out: unit 0x9B400000 takes the address (+0x208) and the row length
+  (+0x20C, 0x74 x 64 = 7424 bytes) over at the frame start. With noise
+  reduction the light frame goes to 0xA2537800, the dark one to 0xA3DCC800 and
+  an image job writes the difference to 0xA0CA2800; without it the frame goes
+  there directly.
+- Develop and code: jobs from that frame, each with the parameter input in
+  `emu/img.c`. The full-size one feeds the codec, which first only measures
+  (command 0x20) and then codes with other quantizer steps until the size is near
+  the target. Its tables at 0x99901C00 / 1C80 are the base tables 0x7DF35920 /
+  0x7DF35960 x N / 256, in file order; the camera's own pictures fit that for
+  the picture (N 6), its thumbnail (44) and its preview (58).
+- cpu2 has to answer first: message 0x38 to the live-view recorder (queue
+  0x2001) stops it, and the rec module only starts once it has.
+- Timer 14 of the GPIO block (+0xB8, IRQ 29) times the shutter's reset.
+
 Playback's image path, as the registers show it: the file's 1920x1440
 preview is read to RAM and decoded by the image processor's JPEG modules
 (group 0x100E00, start 0x300000 in 0x9E000058; stream through the DMA

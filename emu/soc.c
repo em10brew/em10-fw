@@ -446,6 +446,8 @@ void soc_init(void)
 	adc_init();
 	fe_init();
 	mec_init();
+	stb_init();
+	img_init();
 	lens_init();
 	dcon_init();
 	sd_init();
@@ -500,6 +502,7 @@ uint64_t soc_next_event(void)
 	if (lens_next_event() < t) t = lens_next_event();
 	if (eng_next_event() < t) t = eng_next_event();
 	if (ipu_next_event() < t) t = ipu_next_event();
+	if (img_next_event() < t) t = img_next_event();
 	if (wlan_next_event() < t) t = wlan_next_event();
 	if (ui_on && ui_next_event() < t) t = ui_next_event();
 	return t == UINT64_MAX ? emu_ns + 1000000 : t;
@@ -551,6 +554,7 @@ void soc_tick(uint64_t insns)
 	mec_tick();
 	lens_tick();
 	eng_tick();
+	img_tick();
 	ipu_tick();
 	wlan_tick();
 	if (ui_on) ui_tick();

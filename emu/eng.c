@@ -10,7 +10,17 @@
  *   IRQ 16        0x9B100000           status +0x2C, enable +0x430
  *   IRQ 17        0x9B300000           status +0x0C, enable +0x408
  * (handlers 0x7DB151DF, 0x7DB152FF, 0x7DB153AE, 0x7DB477E0 …, 0x7DB4583F,
- * 0x7DB4BFD7, 0x7DB160E0) */
+ * 0x7DB4BFD7, 0x7DB160E0)
+ *   IRQ 87        0x9B500000           status +0x10, enable +0x0C
+ * The last (driver 0x7D9DDA90-0x7D9DF3xx, handler 0x7D9DEA2E) takes each
+ * live-view frame the take module has captured (0x7DAFEE3E hands it the
+ * frame buffer). A write to +0x1C starts it, and its handler collects the done
+ * bits of the job's outputs (0x10, 0x20, 0x40, 0x80, 0x1000) until exactly
+ * those have come, then calls the job's completion; 0x2000-0x20000 are the
+ * same outputs' errors and 0x40000 with 0x80000 make it reset the unit. The
+ * model ends a job ENG_LAT after its start. The error enables say which
+ * outputs it has: the done bits are also enabled when output 4 is a job's
+ * only one, for something else (0x7D9DDA31). */
 #include "emu.h"
 
 #define ENG_LAT 100000ull
@@ -18,6 +28,7 @@ typedef struct {
 	uint32_t base, size, st, st2, en; int irq;
 	uint32_t req, latch;	/* update request register, status bit it raises */
 	uint32_t done;		/* status bit raised with it */
+	uint32_t start;		/* start register of the unit of IRQ 87 (0: any write starts) */
 	uint32_t r[0x200]; uint64_t due; int armed;
 } eng_t;
 static eng_t eng[] = {
@@ -31,6 +42,7 @@ static eng_t eng[] = {
 	{ 0x9C500000, 0x800, 0x20, 0, 0x424, 15 },
 	{ 0x9B100000, 0x800, 0x2c, 0, 0x430, 16 },
 	{ 0x9B300000, 0x800, 0x0c, 0, 0x408, 17, 0x2c, 1u << 16, 0x3c0400 },
+	{ 0x9B500000, 0x800, 0x10, 0, 0x0c, 87, 0, 0, 0, 0x1c },
 };
 #define NENG (sizeof eng / sizeof *eng)
 
@@ -62,6 +74,7 @@ void eng_frame(void)
 		e->armed = 0;
 		uint32_t st = e->r[e->st / 4], st2 = e->st2 ? e->r[e->st2 / 4] : 0;
 		memcpy(&e->r[0x100], &e->r[0], 0x400);
+		if (e->base == 0x9B400000) img_readout(e->r[0x208 / 4], e->r[0x20c / 4] >> 16 & 0xff);
 		e->r[e->st / 4] = st;
 		if (e->st2) e->r[e->st2 / 4] = st2 | e->latch;
 		else e->r[e->st / 4] |= e->latch | e->done;
@@ -98,8 +111,8 @@ static void eng_wr(void *ctx, uint32_t off, uint32_t v, int size)
 	if (off == e->st || (e->st2 && off == e->st2)) e->r[off / 4] &= ~v;
 	else {
 		e->r[off / 4] = v;
-		if (e->latch) { if (off == e->req) e->armed = v & 1; }
-		else if (off != e->en && !e->due) e->due = emu_ns + ENG_LAT;
+		if (e->latch) { if (off == e->req && (v & 1)) e->armed = 1; }
+		else if (e->start ? off == e->start && v : off != e->en && !e->due) e->due = emu_ns + ENG_LAT;
 	}
 	eng_irq(e);
 }
@@ -111,6 +124,13 @@ void eng_tick(void)
 		if (!e->due || emu_ns < e->due) continue;
 		e->due = 0;
 		uint32_t done = e->r[e->en / 4];
+		if (e->start) {
+			uint32_t en = done;
+			done = 0;
+			for (int k = 0; k < 5; k++)
+				if (en & 0x2000u << k) done |= k < 4 ? 0x10u << k : 0x1000u;
+			e->r[e->start / 4] = 0;
+		}
 		if (!done) continue;
 		e->r[e->st / 4] |= done;
 		if (getenv("EMU_ENG_LOG")) logmsg("eng irq %d done %x (t=%.4f)\n", e->irq, done, emu_ns / 1e9);

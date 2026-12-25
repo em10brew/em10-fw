@@ -181,7 +181,10 @@ static void bc_chunk_done(void)
 	}
 	if (!bc.rx && bc.pos >= 2) {
 		bc.cmd = bc.buf[1];
-		if (bc.cmd == 0x05) { bc.notify = 0x05; bc_rq_due = emu_ns + 1000000; }
+		/* the commands whose request record is completed by a notify with
+		 * their own code (0x7DAD1D1E): 0x05 at start-up, 0x19 before a
+		 * capture's exposure, 0x17 after it */
+		if (bc.cmd == 0x05 || bc.cmd == 0x19 || bc.cmd == 0x17) { bc.notify = bc.cmd; bc_rq_due = emu_ns + 1000000; }
 	}
 	if (bc.rx) gpio_set(0xA3, 0);
 	if (!bc.rx && bc.len < 63) bc.rx = 1;

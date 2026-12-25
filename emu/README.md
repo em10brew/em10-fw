@@ -20,8 +20,8 @@ controller scans them out, over this computer's webcam (`EMU_WEBCAM`,
 default /dev/video0 through ffmpeg; `lavfi:testsrc2` for a test pattern)
 while the camera is in live view, black when it is not (the menu). The
 emulator produces no image data of its own, so the webcam stands in for the
-sensor at the display; the firmware never sees it (exposure, focus and
-captures know nothing of it). Keys: arrows, Return (OK), m (MENU), i (INFO),
+sensor at the display; the firmware never sees it (exposure and focus know
+nothing of it, and a picture taken comes from `EMU_RAW`). Keys: arrows, Return (OK), m (MENU), i (INFO),
 q (playback), Delete (erase), +/- (zoom), v (movie); they type `app key …`
 on the debug shell, which the window enables at 3 s. `EMU_UI_SHOT=f.ppm`
 keeps the last frame shown.
@@ -30,7 +30,8 @@ Options: `-n N` instruction budget per core or `-s SECONDS` of virtual time,
 `-i FILE` console script (lines `<seconds> <text>`; `!key CODE` presses a
 key `app key` has no name for (the next `app key o` posts CODE: OK is 4, UP
 5, DOWN 6, LEFT 7, RIGHT 8, MENU 0x89, INFO 0x1205, ERASE 0x84, PLAY
-0x87, zoom 0x0A/0x0B, movie 0x160A; the shutter is not among them),
+0x87, zoom 0x0A/0x0B, movie 0x160A; the shutter has its own lines, see
+"Taking a picture"),
 `!pwr +N` / `!pwr -N` holds / releases power input N (2 card, 3 lever, 4 USB),
 `!sdk A B` sends the next OK press / release to the GUI as SDK events A / B
 (OK is 0x44, UP 0x34, DOWN 0x38, LEFT 0x3C, RIGHT 0x40, POWER 0x24, MENU 0x48,
@@ -174,15 +175,12 @@ and saves the screen, for the stock firmware or a patched build;
 `python3 shot.py CORE out.png` renders the GUI's two OSD layers from a `-m`
 core through the OSD driver's live palettes (`-a ADDR` one canvas alone).
 
-What is still stood in for (`hle.c`): the image sequencer on cpu2 drives
-the 0x9E000000 image processor (`ipu.c` models its interrupt status and the
-two transfer units its buffer jobs use, so live view now also starts with
-`EMU_CAMWDT=1`), but stopping live view for the menu still needs the take
-module's wait for the sequencer's stop reply and for the last live-view
-frame skipped.
-No sensor or live-view image data is produced; pictures from a card are (see
-Playback below). `EMU_CAMWDT=1` restores the firmware's behaviour for all of
-these. The image-stabiliser board on ch0 still answers
+Live view starts, runs, stops and restarts on the firmware's own code: the
+stand-ins `hle.c` had for it are gone (and `EMU_CAMWDT` with them). It has no
+picture: only a full-size read-out gets sensor data. What `hle.c` still changes
+for the shooting side is one check: with no lens on the mount the firmware
+refuses the shutter, and em10emu lets it through (`EMU_LENSCHECK=1` keeps the
+refusal). The image-stabiliser board on ch0 still answers
 wrongly (`stbd 2300073E`), which the firmware tolerates. The GUI App log is
 turned on with `EMU_POKE=6046017c=2@0.061`, the GUI's own trace (`[HLS]: …`)
 with `60007e5c=0@0.061`; the latter prints so much that the camera driver
@@ -203,11 +201,50 @@ low. In a console script `!pwr -1` is a half press, `!pin 3d=0` the full
 press, `!pin 3d=1` and `!pwr +1` let go (`!pin PIN=LEVEL` drives any GPIO
 input). The firmware's key scanner then posts the four events itself
 (0x02000100 / 0x02000101 and the 0x0201 releases through 0x7DA8C200) and
-the GUI gets its half-press and release events. No picture is taken yet:
-nothing starts the take module (`take dbginfo` on the debug shell stays at
-state Idle), and neither live-view frames nor the still pipeline exist
-below it. Pin 0x14 is the lens mount switch and is held low (no lens) unless
-`EMU_LENS` is set.
+the GUI gets its half-press and release events. Pin 0x14 is the lens mount
+switch and is held low (no lens) unless `EMU_LENS` is set.
+
+## Taking a picture
+
+```sh
+python3 ../tools/rawframe.py photo.jpg shot.raw
+truncate -s 2G sd.img; mkfs.fat -F 32 sd.img
+printf '5 !pwr -1\n6 !pin 3d=0\n6.3 !pin 3d=1\n6.5 !pwr +1\n' > press.txt
+EMU_RAW=shot.raw EMU_SDIMG=sd.img ./em10emu -s 14 -i press.txt -N nand.img \
+    ../unpacked/OLY_E_113_1400.dissected ../orig/OLY_E_113_1400_0000_0000.BIN
+mcopy -i sd.img ::/DCIM/100OLYMP/P1010001.JPG .
+```
+
+`EMU_RAW=file` is what the sensor sees: one frame in the camera's own layout
+(format 0x107, 25776128 bytes), which `tools/rawframe.py` makes from a picture,
+or from an ORF through LibRaw's `unprocessed_raw` (that path has not been run on
+an ORF yet). Without it pictures come out black. Playback (`app key q`) shows
+the new picture like any other.
+
+P, A, S, M, iAUTO, SCN and ART take pictures. The meter sees no light, so P and
+A expose for 2 s with noise reduction's second, dark exposure; S and M use the
+speed that is set. With `EMU_LENS=1` the focus has to be on MF: S-AF finds no
+contrast in an empty live view and the firmware does not release.
+
+The firmware does the whole sequence itself: closing the shutter, the exposure,
+the read-out, subtracting the dark frame, the rec module's jobs, the EXIF
+header, the rate control (it codes the picture again with other quantizer steps
+until the size fits), the thumbnail, the 1920x1440 preview when the settings ask
+for one, and the file. `img.c` computes what the hardware would:
+
+| step | from the firmware | stand-in |
+|---|---|---|
+| raw frame | where it goes, dark subtraction | the frame itself |
+| develop | crop, sizes, black level, white balance gains, color matrix, both chroma curves, the color key | bilinear demosaic (an average when the picture gets smaller), the sRGB curve in place of the camera's tone curve, the white level |
+| JPEG | quantizer steps, restart interval, size reported back | libjpeg |
+
+There is no sharpening, noise filter, shading or distortion correction, picture
+mode tone curve or art filter, so **the colors and tones are not the camera's**.
+The face detector's small copy (format 0x304) is not made, and burst,
+bracketing, RAW files, flash and movies have not been tried.
+
+`plugins/test/shoottest.py` takes seven pictures this way and checks them, four
+of them with a plugin.
 
 ## The lens
 
@@ -278,21 +315,27 @@ photo story screens.
   0x400C0000, all to 0xBFFxA000).
 - **Timers** count down from their compare value, as the camera's do (the
   firmware's clock is 0x3FFFFFFF - channel 9).
-- **Mechanics** (`mec.c`): the controller at 0x9BA00000, IRQ 2. Only its two
-  analog comparators are modelled, as a crossing 20 ms after the start: with
+- **Mechanics** (`mec.c`): the controller at 0x9BA00000, IRQ 2. Its two
+  analog comparators are modelled as a crossing 20 ms after the start: with
   a real parameter bank live view opens the shutter first and waits on one
   (a charge under 10 ms or over the firmware's timer is damage 0x8809 /
-  0x8807, which the take module keeps, and live view never starts).
+  0x8807, which the take module keeps, and live view never starts). The
+  shutter magnets' timed drive is modelled too, with its repeat mode for long
+  exposures, and so are the shutter's position switch (GPIO 0xA4) and the X
+  contact (`stb.c`), which the firmware checks on every shot.
 - **Image processor** (`ipu.c`, `hle.c`): every start through +0x58 / +0x5C
   completes with the same bits in the side's high status word, so no job
   times out (0x9ECB before, in playback and in the dial positions the GUI
-  starts). Three things produce data: the JPEG decoder (start bits 20-21
+  starts), and with the low status bits the driver enabled; a job in two passes
+  ends its first with low bit 11 and the transfer unit's status bit 7. Three things produce data: the JPEG decoder (start bits 20-21
   with module group +0x1C = 0x100E00; stream address at +0x2704, output
   Y0 Cb Y1 Cr at +0x258C, pitch +0x2590, bytes +0x2598; libjpeg), transfer
   unit A's buffer fill (+0x9C9C = +0x9CB0, bytes +0x9E68, level +0x9E60),
   and, at the job level rather than in the registers, the 0x302 to 0x302
   resize (parameter input: source at +0x14, destination at +0x114), nearest
-  neighbour. Everything else an image job would compute is still missing.
+  neighbour. The still's jobs and the JPEG codec (0x99900000, IRQ 97) are in
+  `img.c`, see "Taking a picture". Everything else an image job would compute
+  is still missing.
   `EMU_IPU_JOBS=1` logs each job's parameter input, `EMU_IPU_LOG` the
   register writes.
 - **Display** (`dcon.c`, `ui.c`): the picture plane is at the controller's

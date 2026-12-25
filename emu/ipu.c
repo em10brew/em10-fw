@@ -25,6 +25,7 @@
 static uint32_t *r;
 static uint64_t due[2];
 static uint32_t pend[2];        /* start bits of each side still running */
+static uint32_t pend_lo[2];     /* and the low status bits they end with */
 
 static const struct { int irq; uint32_t en, st; } lines[] = {
 	{ 98, 0x78, 0x68 }, { 99, 0x90, 0x68 }, { 100, 0x98, 0x68 }, { 101, 0xa8, 0x68 },
@@ -32,7 +33,8 @@ static const struct { int irq; uint32_t en, st; } lines[] = {
 };
 
 /* JPEG decoder: the modules of group +0x1C = 0x100E00, started with bits
- * 20-21 of +0x58 (0x7DDE4EE4..). The stream comes in through the DMA
+ * 20-21 of +0x58 (0x7DDE4EE4..) while the codec is not set to encode (img.c),
+ * which the same group does. The stream comes in through the DMA
  * channel at +0x2700 (+0x2704 its address, +0x2710 its length, 0xFFFFFFFF
  * when the driver does not know it) and the picture leaves as Y0 Cb Y1 Cr
  * through the one at +0x2580 (+0x258C address, +0x2590 bytes per row,
@@ -110,6 +112,18 @@ static void unit_fill(void)
 	for (uint32_t i = 0; i < n; i++) h[i] = i & 1 ? 0x80 : y;
 }
 
+/* The low status word has a bit per module output. Which outputs a start has is
+ * in the module masks, which are not decoded; the driver enables the ones it
+ * waits for before the start (0x800 of side B for the live view's first job),
+ * so those are the ones that end with it. */
+static uint32_t low_enables(int side)
+{
+	uint32_t v = 0;
+	for (size_t i = 0; i < sizeof lines / sizeof *lines; i++)
+		if ((lines[i].st == 0x6c) == side) v |= r[lines[i].en / 4];
+	return v;
+}
+
 static void ipu_irq(void)
 {
 	for (size_t i = 0; i < sizeof lines / sizeof *lines; i++) {
@@ -121,6 +135,7 @@ static void ipu_irq(void)
 static uint32_t ipu_rd(void *ctx, uint32_t off, int size)
 {
 	(void)ctx; (void)size;
+	if (getenv("EMU_IPU_RLOG")) logmsg("ipu rd %05x = %x (cpu%d pc %08x t=%.4f)\n", off, r[off / 4], emu_cpu->id, PC, emu_ns / 1e9);
 	return r[off / 4];
 }
 
@@ -133,9 +148,11 @@ static void ipu_wr(void *ctx, uint32_t off, uint32_t v, int size)
 	case 0x68: case 0x6c: case 0x70: case 0x74: r[off / 4] &= ~v; break;
 	case 0x58: case 0x5c:
 		if (v) {
-			if (off == 0x58 && (v & 0x300000) && (r[0x1c / 4] & 0x100e00) == 0x100e00) jpeg_decode();
+			if (off == 0x58 && (v & 0x300000) && (r[0x1c / 4] & 0x100e00) == 0x100e00 && !img_codec(r, IPU_LAT / 2)) jpeg_decode();
 			if (off == 0x58 && (v & 0x100)) unit_fill();
+			img_start(emu_cpu->id, r, off == 0x5c, IPU_LAT / 2);
 			pend[off == 0x5c] |= v;
+			pend_lo[off == 0x5c] |= low_enables(off == 0x5c);
 			due[off == 0x5c] = emu_ns + IPU_LAT;
 		}
 		break;
@@ -150,10 +167,14 @@ void ipu_tick(void)
 	for (int u = 0; u < 2; u++) {
 		if (!due[u] || emu_ns < due[u]) continue;
 		due[u] = 0;
-		if (pend[u] & 0x100) r[(u ? 0xa024 : 0x9c24) / 4] |= 1;
+		/* a job in two passes: the first ends with low bit 11 and the
+		 * unit's status bit 7, on which the handler (0x7DDEDAC3) starts
+		 * the second */
+		if (pend[u] & 0x100) r[(u ? 0xa024 : 0x9c24) / 4] |= pend_lo[u] & 0x800 ? 0x80 : 1;
 		r[(u ? 0x74 : 0x70) / 4] |= pend[u];
-		if (getenv("EMU_IPU_LOG")) logmsg("ipu side %c done %x (t=%.4f)\n", "AB"[u], pend[u], emu_ns / 1e9);
-		pend[u] = 0;
+		r[(u ? 0x6c : 0x68) / 4] |= pend_lo[u];
+		if (getenv("EMU_IPU_LOG")) logmsg("ipu side %c done %x %x (t=%.4f)\n", "AB"[u], pend_lo[u], pend[u], emu_ns / 1e9);
+		pend[u] = pend_lo[u] = 0;
 		ipu_irq();
 	}
 }

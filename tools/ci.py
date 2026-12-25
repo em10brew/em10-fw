@@ -11,6 +11,7 @@
   loader     plugins/test/loadtest.py: damaged files, on and off, a crash, a FAT card
   callbacks  what the plugins do to pictures and registers against the same code
              built for this computer, and the focus and Flat paths
+  shots      plugins/test/shoottest.py: whole pictures, plain and through the plugins
 
   --work DIR      where everything goes (build/ci); nothing else is written to
   --loader DIR    em10-loader     } found in this repo or next to it
@@ -290,6 +291,7 @@ class Tests:
                             for p in ('partcol', 'filmsim', 'rawmono', 'template', 'rawmono+filmsim')]
                          + [self.register(H.dump, s, f'SYSDUMP {s}') for s in H.DUMPS]
                          + [self.register(H.hw, i, ' '.join(map(str, H.CASES[i][:2]))) for i in range(len(H.CASES))],
+            'shots': [self.script('shoottest.py')],
         }
 
     def run(self, which):
@@ -331,7 +333,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('step', choices=['fetch', 'build', 'test', 'all'])
     # [] because argparse checks an empty list against choices too
-    p.add_argument('group', nargs='*', choices=['boot', 'loader', 'callbacks', []])
+    p.add_argument('group', nargs='*', choices=['boot', 'loader', 'callbacks', 'shots', []])
     p.add_argument('--work', type=Path, default=ROOT / 'build/ci')
     p.add_argument('--loader')
     p.add_argument('--plugins')

@@ -187,6 +187,16 @@ void timer_tick(void);
 void adc_init(void);
 void gpio_init(void);
 void mec_init(void);
+void stb_init(void);
+void stb_xcontact(void);
+void img_init(void);
+void img_tick(void);
+uint64_t img_next_event(void);
+void img_exposed(void);
+void img_readout(uint32_t dst, uint32_t units);
+void img_job(int cpu, uint32_t par);
+int img_codec(const uint32_t *ipu, uint64_t lat);
+void img_start(int cpu, const uint32_t *ipu, int side, uint64_t lat);
 void mec_tick(void);
 uint64_t mec_next_event(void);
 int lens_present(void);   /* EMU_LENS */

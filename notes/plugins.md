@@ -100,8 +100,9 @@ Muted with contrast, sharpness and saturation -2). While property 0x2A5 is
 0x19, FlatCol -25% or -50% scales the outputs of the mode's two chroma
 curves towards grey in the YC stage (`on_hw`), Menu leaves the firmware's.
 Luma is not touched: the tone curve is not in that register image. Without
-the plugin on the card Flat is the firmware side alone. em10emu never
-reaches `on_hw`, so the plugin has only been built and loaded there.
+the plugin on the card Flat is the firmware side alone. Emulator only: a
+whole shot in em10emu with FlatCol -50% has 0.50 of the plain shot's chroma and
+the same luma (`shoottest.py`).
 
 ## Raw monochrome (RAWMONO.EMP)
 
@@ -303,10 +304,19 @@ run the plugin on it from the Homebrew page, and compares the result with the
 same plugin built for the host: they must match byte for byte (out/emu.png,
 out/ref.png). With `EMU_SDIMG` the whole path runs on the firmware's own SD
 driver and FAT layer: loading from FILEFGND, the Homebrew page, SETTINGS.TXT
-and PLUGINS.LOG (`mcopy`/`mtype` reach the image). What em10emu still cannot
-run is a capture: the camera driver gets no sensor frames and the shutter
-input is not modelled, so rec_ImgPro_Bayer2Ycc/Ycc2Jpeg and the capture hooks
-are only tested on the camera.
+and PLUGINS.LOG (`mcopy`/`mtype` reach the image).
+
+`python3 plugins/test/shoottest.py [--photo PICTURE] [shot…]` takes whole
+pictures (about 45 s for all seven): a full press in P, a raw frame from
+`tools/rawframe.py` as the sensor, and the 4608x3456 JPEG the firmware writes to
+a FAT card. FILMSIM and RAWMONO go down the forced route, through the loader's
+hooks on rec_ImgPro_Bayer2Ycc and Ycc2Jpeg, and are compared with their host
+builds run on the plain shot (RAWMONO: no difference; FILMSIM: 0.27 of 255 on
+average, the plain shot's own JPEG loss). FLAT and HWCOL go down the one-pass
+route through `on_hw`. There is also a shot in iAUTO and one with the simulated
+lens. How em10emu develops a raw frame is a stand-in (emu/README.md, "Taking a
+picture"), so this tests a plugin in a capture, not the look on the camera, and
+the times in PLUGINS.LOG are the emulator's.
 
 `python3 plugins/test/hooktest.py [focus] [flat]` runs the API 5 paths the
 same way: the loader's self-test words stand in for a finished picture, for
@@ -315,7 +325,7 @@ carries them out when the Homebrew page closes, and the script checks the
 moves handed to the lens task, its answers, and the adjustments stored when
 Flat is chosen.
 
-`python3 tools/ci.py build` and `python3 tools/ci.py test [boot] [loader] [callbacks]`
+`python3 tools/ci.py build` and `python3 tools/ci.py test [boot] [loader] [callbacks] [shots]`
 do all of the above on a build made from scratch: the stock 1.4 file (from
 `orig/`, or `ci.py fetch`), unpacked without wine by `tools/blocks.py`, patched
 with `load-padding homebrew-menu plugins picture-modes` and theme.py's colors.
@@ -326,7 +336,7 @@ change that is meant to show, `ci.py test boot --update` replaces them. The stoc
 firmware's menu is only kept as a hash. em10emu runs are deterministic: the same
 build, keys and card give the same core file, whatever the compiler's
 optimization level. Two runs must not share an `EMU_SD` folder, since both write
-to it. `.github/workflows/firmware.yml` runs the three groups on every push.
+to it. `.github/workflows/firmware.yml` runs the four groups on every push.
 
 Builds and what happened on the camera:
 
@@ -500,8 +510,9 @@ sub_7DE10D0B (chroma); job+0x10 points to its register image:
   replacement value (a colour key). Everything else writes 0 to +0x13C.
 adabit27 hooks sub_7DE10D0B (plugins' `on_hw(yc)` run after it, on cpu2,
 about 26 times a second in live view); HWKEY.EMP set the key registers from
-15 presets. em10emu never reaches the hook (its live view builds no
-parameters), so this is tested on the camera only.
+15 presets. This was mapped on the camera only; em10emu reaches the hook since
+its live view and stills run, and applies the chroma curves and the key as
+mapped here.
 
 What the camera showed (2026-10-07, PA070203-220; live view shows it too):
 the three windows are Y, Cb, Cr in that order, lo | hi << 16; the
@@ -685,8 +696,9 @@ cpu0 alone; the forced route and saving (about 8 s) are unchanged.
 
 ## Open
 
-- Captures in em10emu: needs the image pipeline (sensor frames, the image
-  processor's Bayer to YCbCr jobs, the JPEG engine) and the shutter input.
+- Captures in em10emu: stills in P, A, S, M, iAUTO, SCN and ART work. Not
+  tried: burst, bracketing, RAW files, flash, e-Portrait with a face, movies.
+  Live view has no picture, so S-AF finds nothing to focus on.
 - NAND: c_start's READ is still answered from the BIN (`hle.c`); the flash
   stack is the firmware's own (BML + STL, `flash` shell command: partinfo,
   sr/sw/sf, stltbl), so a NAND image with an STL volume holding the firmware
