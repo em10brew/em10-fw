@@ -85,6 +85,11 @@ checked in; the repo only carries what was written by hand. Then:
     python3 tools/mkdb.py     # disasm/fw.db -- functions, xrefs, strings
     make -C emu               # emu/em10emu
 
+`python3 tools/ci.py all` builds a firmware with the loader in it, boots it in
+the emulator with every plugin and checks the Homebrew page. It needs em10-loader
+and em10-plugins cloned inside this folder, and the compiler from em10-toolchain.
+The same checks run on every push.
+
 The firmware image, the disassembly and the database are never committed. They
 are Olympus's, and a full dump carries a camera's serial and calibration.
 

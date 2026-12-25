@@ -315,6 +315,19 @@ carries them out when the Homebrew page closes, and the script checks the
 moves handed to the lens task, its answers, and the adjustments stored when
 Flat is chosen.
 
+`python3 tools/ci.py build` and `python3 tools/ci.py test [boot] [loader] [callbacks]`
+do all of the above on a build made from scratch: the stock 1.4 file (from
+`orig/`, or `ci.py fetch`), unpacked without wine by `tools/blocks.py`, patched
+with `load-padding homebrew-menu plugins picture-modes` and theme.py's colors.
+Everything is copied to `--work DIR` first (`build/ci`), so nothing in the
+checkout changes. `boot` also loads every plugin by itself and compares the
+Homebrew page with the pictures in `tools/ci-ref/`, pixel for pixel; after a
+change that is meant to show, `ci.py test boot --update` replaces them. The stock
+firmware's menu is only kept as a hash. em10emu runs are deterministic: the same
+build, keys and card give the same core file, whatever the compiler's
+optimization level. Two runs must not share an `EMU_SD` folder, since both write
+to it. `.github/workflows/firmware.yml` runs the three groups on every push.
+
 Builds and what happened on the camera:
 
 | build | content | camera |

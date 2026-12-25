@@ -1,0 +1,78 @@
+name: firmware
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firmware-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  STOCK: orig/OLY_E_113_1400_0000_0000.BIN.lzma
+  STOCK_KEY: stock-1.4-ee7704ce
+
+jobs:
+  # One download from the mirror, and only when the cache has lost the file.
+  # A fork's pull request can read this cache, but all it holds is the file the
+  # mirror gives to anyone, as it came: no unpacked block, no build.
+  stock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: ${{ env.STOCK }}
+          key: ${{ env.STOCK_KEY }}
+      - run: python3 tools/ci.py fetch
+      - uses: actions/cache/save@v4
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ env.STOCK }}
+          key: ${{ env.STOCK_KEY }}
+
+  # boots Olympus's 1.4 with the current loader and plugins in em10emu.
+  # Nothing from the work folder may be uploaded except pictures/: the rest is
+  # Olympus's firmware, or em10emu's memory with the firmware in it.
+  run:
+    needs: stock
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [boot, loader, callbacks]
+    name: run (${{ matrix.group }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: em10brew/em10-loader
+          path: em10-loader
+      - uses: actions/checkout@v4
+        with:
+          repository: em10brew/em10-plugins
+          path: em10-plugins
+      - uses: em10brew/em10-toolchain@v1
+      - run: sudo apt-get update && sudo apt-get install -y libjpeg-dev mtools dosfstools
+      # emp.py scales the logos with Pillow, so another version can move pixels
+      - run: pip install pillow==13.0.0 numpy
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.STOCK }}
+          key: ${{ env.STOCK_KEY }}
+      - run: python3 tools/ci.py fetch
+      - run: python3 tools/ci.py build
+      - run: python3 tools/ci.py test ${{ matrix.group }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: pictures-${{ matrix.group }}
+          path: build/ci/pictures/*.png
+          if-no-files-found: ignore
