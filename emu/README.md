@@ -278,7 +278,9 @@ the lens in MF, and `!zoom N` sets the zoom encoder (0-7). `EMU_LENS_LOG=1`
 logs the commands and each move, `=2` every status poll as well.
 `EMU_LENS=2` is the same lens refusing direct focus moves (`B_ A2`-`A4`)
 while sync is on, and `EMU_LENS_IGNORE=N` makes it ignore, for the sum of 1, 2
-and 4, live view's offset moves, its absolute ones and the direct ones.
+and 4, live view's offset moves, its absolute ones and the direct ones; 8 leaves
+its pulse count out of the status and 16 makes it count the other way.
+`EMU_LENS_US=N` is its time per pulse, 50 microseconds by default.
 `EMU_LENS_VER=hex` sets its protocol version.
 
 The lens is built from the body's side of the link: it answers what the

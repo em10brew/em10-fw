@@ -15,14 +15,16 @@
  * end in a checksum. +0x30 = 7 is the connect probe, which only has to
  * finish without an error bit. +0x198 / +0x19C are two one-shot timers.
  *
- * Focus is one number, 0 to PULSE_MAX, that runs to its target at PULSE_NS a
+ * Focus is one number, 0 to PULSE_MAX, that runs to its target at pulse_ns a
  * step; status bit 1 reads 1 meanwhile (0x7DDB0E84 waits for it to clear).
  * Movers: B_ A2-A4, and in live view the 60 80 / 60 81 / 60 00 command's
  * offset, absolute, scan, distance and stop modes. The body never sends a
  * Micro Four Thirds lens B_ A2-A4 for focusing (0x7DDAB7F8 picks 60 80), so
  * whether one obeys them while synchronised is unknown: this one does, and
  * with EMU_LENS=2 it answers them without moving. EMU_LENS_IGNORE=N does that
- * for the sum of 1 offset, 2 absolute, 4 B_ A2-A4, always.
+ * for the sum of 1 offset, 2 absolute, 4 B_ A2-A4, always; 8 leaves the pulse
+ * count out of the status, 16 has 0 at the far end.
+ * EMU_LENS_US=N is the time per pulse.
  * Console script: "!ring N" turns the focus ring by N, which moves the focus
  * only while the body has the lens in its MF mode; "!zoom N" sets the zoom
  * encoder (0-7). EMU_LENS_LOG=1 logs each command except status polls that
@@ -35,7 +37,7 @@
 
 #define NZOOM 8               /* steps in the zoom tables */
 #define PULSE_MAX 2000        /* guess: 0 near .. PULSE_MAX infinity */
-#define PULSE_NS 50000ull     /* guess: time per pulse */
+static uint64_t pulse_ns = 50000;     /* guess: time per pulse */
 
 static int strict, lens_log, ignore;
 static uint32_t r[0x400];
@@ -71,7 +73,7 @@ static void n8(int n, int v) { while (n--) o8(v); }
 
 static void settle(void)
 {
-	uint64_t n = (emu_ns - move_t0) / PULSE_NS, d = abs(target - from);
+	uint64_t n = (emu_ns - move_t0) / pulse_ns, d = abs(target - from);
 	pulse = n >= d ? target : target > from ? from + (int)n : from - (int)n;
 	state = (state & ~2u) | (pulse != target ? 2 : 0);
 }
@@ -103,7 +105,8 @@ static uint8_t fc_enc(void) { return pulse * 15 / PULSE_MAX; }
 /* object distance in 5 mm units, 0xFFFF infinity (guess: 1/distance is linear) */
 static uint16_t distance(void)
 {
-	return pulse >= PULSE_MAX ? 0xffff : 40u * PULSE_MAX / (PULSE_MAX - pulse);
+	int p = ignore & 16 ? PULSE_MAX - pulse : pulse;
+	return p >= PULSE_MAX ? 0xffff : 40u * PULSE_MAX / (PULSE_MAX - p);
 }
 
 /* C3 F0, parsed by 0x7DAAAB1E; the length has to come out as 0x7DAAB688 has it */
@@ -138,7 +141,7 @@ static void status_page(int n, int flags)
 	o32(state);
 	o8(zoom); o8(fc_enc()); o16(distance()); o16(aperture); o8(0); o8(0);
 	if (flags & 2) n16(8, 0);
-	o16(pulse);
+	o16(ignore & 8 ? 0x8000 : pulse);
 	for (int i = 1; i < n; i++) o16(0x8000);
 	if (flags & 8) { o16(0); o16(0); }
 }
@@ -201,7 +204,7 @@ static uint64_t command(int type, int code, int p1, int p2, const uint8_t *body,
 	if ((type & 0xf0) == 0xb0 && !nout) o16(target);  /* guess: where it stops */
 	/* guess: a direct command answers when the move is over, which is why the
 	 * body allows B_ commands 3.5 s; a 60 command has no answer */
-	return (type & 0xf0) == 0xb0 ? abs(target - pulse) * PULSE_NS : 0;
+	return (type & 0xf0) == 0xb0 ? abs(target - pulse) * pulse_ns : 0;
 }
 
 static void go(void)
@@ -298,6 +301,7 @@ void lens_init(void)
 	strict = lens_present() == 2;
 	lens_log = getenv("EMU_LENS_LOG") ? atoi(getenv("EMU_LENS_LOG")) : 0;
 	if (getenv("EMU_LENS_IGNORE")) ignore = atoi(getenv("EMU_LENS_IGNORE"));
+	if (getenv("EMU_LENS_US")) pulse_ns = atoi(getenv("EMU_LENS_US")) * 1000ull;
 	if (getenv("EMU_LENS_VER")) version = strtoul(getenv("EMU_LENS_VER"), NULL, 16);
 	mem_map_io(&(mmio_t){ "lens", 0x9BB00000, 0x1000, lens_rd, lens_wr, NULL });
 }
