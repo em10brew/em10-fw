@@ -256,13 +256,16 @@ table (e.g. `lens` → `aperture …`, `bas_debug`, `take`, `stbd`). Dispatch:
 0x7E712F65: on CPU1, `socket(AF_INET, SOCK_STREAM)`, bind port 23, listen,
 then two worker threads (0x7E712B42 rx, 0x7E712DA0 tx) bridging the socket to
 the shell (`config.echo`, `rxd/txd` buffers). Commands `init start info auto`
-(0x7E7131B4). Start routine 0x7E712E61 joins the **infrastructure** network
-stored in settings (`api_network_Get_In_Wlan_SSID/Password`).
+(0x7E7131B4). Start routine 0x7E712E61 starts the Wi-Fi manager (0x7E707651)
+with `api_network_Get_In_Wlan_SSID/Password`, as the phone connection does: the
+camera's own access point, not a stored network. In em10emu it
+prints `ssid : E-M10-P-00000001` and an eight-digit `pass`; not seen on a camera.
 
 **Autostart at boot**: user-start phase 3 (0x7DA87E6D) calls 0x7DA88235,
 which reads debug parameter `0xF971` (1 byte, tag 0xF97) from the parameter
-store; non-zero → start the Wi-Fi shell. So a camera with that debug
-parameter set joins a configured AP and exposes the shell on port 23.
+store; non-zero → start the Wi-Fi shell on port 23. `PARAMDT/CP??????.CSV` on
+the card (importer 0x7DE87A33) sets it for that start: `Wifi shell,0xF971,1,1`.
+In em10emu the import writes no flash.
 
 ### Parameter store (`prm`)
 
