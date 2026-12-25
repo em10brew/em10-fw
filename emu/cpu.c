@@ -290,6 +290,7 @@ void cpu_run(uint64_t budget, uint64_t tlimit)
 		int busy = 0;
 		for (int i = 0; i < NCPU && !emu_stop; i++)
 			if (cpus[i].running) {
+				onchip_select(i);
 				run_slice(&cpus[i], SLICE);
 				busy |= !cpus[i].halted;
 			}

@@ -18,9 +18,10 @@
  * bits of the job's outputs (0x10, 0x20, 0x40, 0x80, 0x1000) until exactly
  * those have come, then calls the job's completion; 0x2000-0x20000 are the
  * same outputs' errors and 0x40000 with 0x80000 make it reset the unit. The
- * model ends a job ENG_LAT after its start. The error enables say which
- * outputs it has: the done bits are also enabled when output 4 is a job's
- * only one, for something else (0x7D9DDA31). */
+ * model ends a job ENG_LAT after its start. The start bits say which outputs
+ * run (0x60083288, 0x60082950 on the Mark II): 0-3 are the up to four slices
+ * of output 0, 4-6 are outputs 1-3 and 7-10 the slices of output 4. The
+ * enables don't: the Mark II sets those of outputs 2 and 3 for every job. */
 #include "emu.h"
 
 #define ENG_LAT 100000ull
@@ -125,10 +126,8 @@ void eng_tick(void)
 		e->due = 0;
 		uint32_t done = e->r[e->en / 4];
 		if (e->start) {
-			uint32_t en = done;
-			done = 0;
-			for (int k = 0; k < 5; k++)
-				if (en & 0x2000u << k) done |= k < 4 ? 0x10u << k : 0x1000u;
+			uint32_t st = e->r[e->start / 4];
+			done = (st & 0xf ? 0x10 : 0) | (st & 0x70) << 1 | (st & 0x780 ? 0x1000 : 0);
 			e->r[e->start / 4] = 0;
 		}
 		if (!done) continue;

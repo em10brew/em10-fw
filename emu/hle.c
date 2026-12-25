@@ -4,6 +4,7 @@
  * own ret insn, so the frame the caller's `call [regs],imm` built is torn
  * down by the firmware's code. */
 #include "emu.h"
+#include "models.h"
 
 typedef struct { uint32_t entry, ret; void (*fn)(cpu_t *c); const char *name; } hook_t;
 
@@ -12,6 +13,7 @@ typedef struct { uint32_t entry, ret; void (*fn)(cpu_t *c); const char *name; } 
 #define FLASH_BASE 0x40000000u
 #define FLASH_SIZE 0x10000000u
 static uint8_t *flash;
+static uint32_t fw_end;         /* flash after the last firmware block */
 static void dump_load(const char *dir);
 static uint8_t *flash_at(uint32_t rom, uint32_t n);
 
@@ -31,7 +33,7 @@ static void flash_load(const char *dir, const char *file, uint32_t addr, const u
  * that need firmware tables before c_start has copied them into RAM */
 uint32_t hle_image_rd(uint32_t vma, int size)
 {
-	uint32_t a = vma - 0x7D991020u + 0x40300020u - FLASH_BASE, v = 0;
+	uint32_t a = vma - fw->code + 0x40300020u - FLASH_BASE, v = 0;
 	for (int i = size - 1; i >= 0; i--) v = v << 8 | flash[a + i];
 	return v;
 }
@@ -95,16 +97,16 @@ static void boot_write(cpu_t *c)
 }
 
 /* EMU_FLASH_OUT=file: the three firmware blocks as they stand at exit
- * (flash 0x40300000-0x44600000), to see what an update actually wrote. */
+ * (flash from 0x40300000), to see what an update actually wrote. */
 void hle_flash_save(void)
 {
 	const char *p = getenv("EMU_FLASH_OUT");
 	if (!p) return;
 	FILE *f = fopen(p, "wb");
 	if (!f) { perror(p); return; }
-	fwrite(flash + 0x300000, 1, 0x4300000, f);
+	fwrite(flash + 0x300000, 1, fw_end - 0x40300000, f);
 	fclose(f);
-	logmsg("flash: %s (0x4300000 bytes from 40300000)\n", p);
+	logmsg("flash: %s (0x%x bytes from 40300000)\n", p, fw_end - 0x40300000);
 }
 
 /* The first stage's DRAM bring-up (0x47001CDB): clock, timing and PHY
@@ -451,30 +453,41 @@ static int key_post(cpu_t *c)
 }
 
 typedef struct { uint32_t entry, ret; int (*fn)(cpu_t *c); } chook_t;
-static const chook_t chooks[] = {
-	{ 0x7DE9E753, 0x7DE9E77D, sd_fopen },
-	{ 0x7DE9DA47, 0x7DE9DAD0, sd_fread },
-	{ 0x7DE9D941, 0x7DE9D9CA, sd_fwrite },
-	{ 0x7DE9D8C7, 0x7DE9D93E, sd_fclose },
-	{ 0x7DE9E823, 0x7DE9E8BB, sd_findfirst },
-	{ 0x7DE9E8BE, 0x7DE9E91E, sd_findnext },
-	{ 0x7DE9E921, 0x7DE9E97C, sd_findclose },
-	{ 0x7D9B12A2, 0, key_post },
-};
+static chook_t chooks[8];
+static hook_t hooks[12];
+static int nchooks, nhooks;
 
-static const hook_t hooks[] = {
-	{ 0x7D992410, 0x7D9925A6, hle_read, "READ" },
-	{ 0x7D9C5AB8, 0, log_irqreg, "irq_register" },
-	{ 0x7DDE0D09, 0, log_ipjob, "ip job end" },
-	{ 0x7D9922AC, 0, hle_erase, "ERASE" },
-	{ 0x7D9CBA1C, 0, hle_write, "WRITE" },
-	{ 0x7E104AB7, 0, lens_trouble, "lens trouble" },
-	{ 0x7E104B3D, 0, lens_trouble, "lens trouble" },
-	{ 0x7E104BC1, 0, lens_trouble, "lens trouble" },
-	{ 0x7DB32BDF, 0, lens_trouble, "lens trouble" },
-	{ 0x7DA858F7, 0, first_display, "first display" },
-	{ 0x7E221E56, 0, outline_ev, "outline ev" },
-};
+/* An address a model lacks is 0 and leaves its hook out. */
+static void hooks_init(void)
+{
+	const chook_t c[] = {
+		{ fw->fopen, fw->fopen_ret, sd_fopen },
+		{ fw->fread, fw->fread_ret, sd_fread },
+		{ fw->fwrite, fw->fwrite_ret, sd_fwrite },
+		{ fw->fclose, fw->fclose_ret, sd_fclose },
+		{ fw->findfirst, fw->findfirst_ret, sd_findfirst },
+		{ fw->findnext, fw->findnext_ret, sd_findnext },
+		{ fw->findclose, fw->findclose_ret, sd_findclose },
+		{ fw->key_post, 0, key_post },
+	};
+	const hook_t h[] = {
+		{ fw->read, fw->read_ret, hle_read, "READ" },
+		{ fw->irq_register, 0, log_irqreg, "irq_register" },
+		{ fw->ipjob_end, 0, log_ipjob, "ip job end" },
+		{ fw->erase, 0, hle_erase, "ERASE" },
+		{ fw->write, 0, hle_write, "WRITE" },
+		{ fw->lens_trouble[0], 0, lens_trouble, "lens trouble" },
+		{ fw->lens_trouble[1], 0, lens_trouble, "lens trouble" },
+		{ fw->lens_trouble[2], 0, lens_trouble, "lens trouble" },
+		{ fw->lens_trouble[3], 0, lens_trouble, "lens trouble" },
+		{ fw->first_display, 0, first_display, "first display" },
+		{ fw->outline_ev, 0, outline_ev, "outline ev" },
+	};
+	for (size_t i = 0; i < sizeof c / sizeof *c; i++)
+		if (c[i].entry) chooks[nchooks++] = c[i];
+	for (size_t i = 0; i < sizeof h / sizeof *h; i++)
+		if (h[i].entry) hooks[nhooks++] = h[i];
+}
 
 /* EMU_WATCH=addr[,addr…]: log the registers each time a core reaches one of
  * these addresses (an observer, like the above); at a function entry reached
@@ -520,7 +533,7 @@ static void watch_log(cpu_t *c)
 		logmsg("  stack");
 		for (int i = 0; i < n; i++) {
 			uint32_t v = mem_rd(r[REG_SP] + 4 * i, 4);
-			if (v >= 0x7D991020 && v < 0x7EB91000) logmsg(" %08x", v);
+			if (v >= fw->code && v < fw->code_end) logmsg(" %08x", v);
 		}
 		logmsg("\n");
 	}
@@ -540,9 +553,9 @@ int hle_is_hook(uint32_t pc)
 {
 	if (no_hle()) return 0;
 	if (watched(pc)) return 1;
-	for (size_t i = 0; i < sizeof hooks / sizeof *hooks; i++)
+	for (int i = 0; i < nhooks; i++)
 		if (pc == hooks[i].entry) return 1;
-	for (size_t i = 0; i < sizeof chooks / sizeof *chooks; i++)
+	for (int i = 0; i < nchooks; i++)
 		if (pc == chooks[i].entry) return 1;
 	if (hle_boot())
 		for (size_t i = 0; i < sizeof boothooks / sizeof *boothooks; i++)
@@ -554,7 +567,7 @@ int hle_check(cpu_t *c)
 {
 	if (no_hle()) return 0;
 	if (watched(c->regs[REG_PC])) watch_log(c);
-	for (size_t i = 0; i < sizeof chooks / sizeof *chooks; i++)
+	for (int i = 0; i < nchooks; i++)
 		if (c->regs[REG_PC] == chooks[i].entry && chooks[i].fn(c)) {
 			c->regs[REG_PC] = chooks[i].ret;
 			return 1;
@@ -566,7 +579,7 @@ int hle_check(cpu_t *c)
 				c->regs[REG_PC] = boothooks[i].ret;
 				return 1;
 			}
-	for (size_t i = 0; i < sizeof hooks / sizeof *hooks; i++)
+	for (int i = 0; i < nhooks; i++)
 		if (c->regs[REG_PC] == hooks[i].entry) {
 			hooks[i].fn(c);
 			if (!hooks[i].ret) return 0; /* observer: run the routine itself */
@@ -583,18 +596,23 @@ void hle_init(const char *dissected, const char *bin)
 	uint8_t hdr[3][0x20];
 	FILE *f = fopen(bin, "rb");
 	if (!f) { perror(bin); exit(1); }
-	/* BIN: three blocks, each a 0x20-byte header + len bytes + 0x20 trailer */
-	static const uint32_t len[3] = { 0x11fffc0, 0x17fffc0, 0x18fffc0 };
+	/* BIN: three blocks, each a 0x20-byte header + len bytes + 0x20 trailer;
+	 * the header has the block's flash address at +8 and len at +0xC */
+	static const char *const file[3] = { "00.main-code-01.bin", "01.main-lang.bin", "02.main-b106.bin" };
+	uint32_t at[3], len;
 	long off = 0;
 	for (int i = 0; i < 3; i++) {
 		fseek(f, off, SEEK_SET);
 		if (fread(hdr[i], 1, 0x20, f) != 0x20) { fprintf(stderr, "%s: short\n", bin); exit(1); }
-		off += 0x20 + len[i] + 0x20;
+		memcpy(&at[i], hdr[i] + 8, 4);
+		memcpy(&len, hdr[i] + 0xc, 4);
+		off += 0x20 + len + 0x20;
 	}
 	fclose(f);
-	flash_load(dissected, "00.main-code-01.bin", 0x40300000, hdr[0]);
-	flash_load(dissected, "01.main-lang.bin", 0x41500000, hdr[1]);
-	flash_load(dissected, "02.main-b106.bin", 0x42D00000, hdr[2]);
+	for (int i = 0; i < 3; i++) flash_load(dissected, file[i], at[i], hdr[i]);
+	fw_end = at[2] + 0x20 + len + 0x20;
+	hooks_init();
+	if (hle_boot() && !fw->bootstage) { fprintf(stderr, "EMU_BOOT: the %s's boot stages are not known\n", fw->name); exit(1); }
 	if (getenv("EMU_DUMP")) dump_load(getenv("EMU_DUMP"));
 }
 
@@ -625,7 +643,7 @@ static uint8_t *read_file(const char *dir, const char *name, long *len)
 
 static int in_fw_block(uint32_t a, uint32_t n)
 {
-	return a + n > 0x40300000u && a < 0x44600000u;
+	return a + n > 0x40300000u && a < fw_end;
 }
 
 /* SDMP records: 'SDMP', address, length, status (0 = data follows) */

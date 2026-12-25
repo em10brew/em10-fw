@@ -21,7 +21,8 @@
  * offset, absolute, scan, distance and stop modes. The body never sends a
  * Micro Four Thirds lens B_ A2-A4 for focusing (0x7DDAB7F8 picks 60 80), so
  * whether one obeys them while synchronised is unknown: this one does, and
- * with EMU_LENS=2 it answers them without moving.
+ * with EMU_LENS=2 it answers them without moving. EMU_LENS_IGNORE=N does that
+ * for the sum of 1 offset, 2 absolute, 4 B_ A2-A4, always.
  * Console script: "!ring N" turns the focus ring by N, which moves the focus
  * only while the body has the lens in its MF mode; "!zoom N" sets the zoom
  * encoder (0-7). EMU_LENS_LOG=1 logs each command except status polls that
@@ -36,7 +37,7 @@
 #define PULSE_MAX 2000        /* guess: 0 near .. PULSE_MAX infinity */
 #define PULSE_NS 50000ull     /* guess: time per pulse */
 
-static int strict, lens_log;
+static int strict, lens_log, ignore;
 static uint32_t r[0x400];
 static uint64_t due, poll_due[2];
 static uint8_t out[0x2000];
@@ -144,7 +145,8 @@ static void status_page(int n, int flags)
 
 static void direct(int to, const char *why)
 {
-	if (strict && sync_on) logmsg("lens: %s ignored, live-view sync is on (EMU_LENS=2)\n", why);
+	if (ignore & 4) logmsg("lens: %s ignored\n", why);
+	else if (strict && sync_on) logmsg("lens: %s ignored, live-view sync is on (EMU_LENS=2)\n", why);
 	else move_to(to, why);
 }
 
@@ -182,7 +184,8 @@ static uint64_t command(int type, int code, int p1, int p2, const uint8_t *body,
 		int a = len >= 10 ? (int16_t)(body[6] | body[7] << 8) : 0, b = len >= 10 ? (int16_t)(body[8] | body[9] << 8) : 0;
 		if (p2 != 0xfe && len >= 4) aperture = body[2] | body[3] << 8;
 		if (p1 != 0xfe) act_mode = p1;
-		if (p1 == 2) move_to(target + b, "SetActLv offset");
+		if ((p1 == 2 && ignore & 1) || (p1 == 3 && ignore & 2)) logmsg("lens: SetActLv mode %d ignored\n", p1);
+		else if (p1 == 2) move_to(target + b, "SetActLv offset");
 		else if (p1 == 3 || p1 == 4) move_to(a, p1 == 3 ? "SetActLv absolute" : "SetActLv scan");
 		else if (p1 == 5) move_to((uint16_t)a == 0xffff ? PULSE_MAX : (uint16_t)a < 40 ? 0 : PULSE_MAX - 40 * PULSE_MAX / (uint16_t)a, "SetActLv distance");
 		else if (p1 == 0xff) move_to(pulse, "SetActLv stop");
@@ -294,6 +297,7 @@ void lens_init(void)
 	if (!lens_present()) return;
 	strict = lens_present() == 2;
 	lens_log = getenv("EMU_LENS_LOG") ? atoi(getenv("EMU_LENS_LOG")) : 0;
+	if (getenv("EMU_LENS_IGNORE")) ignore = atoi(getenv("EMU_LENS_IGNORE"));
 	if (getenv("EMU_LENS_VER")) version = strtoul(getenv("EMU_LENS_VER"), NULL, 16);
 	mem_map_io(&(mmio_t){ "lens", 0x9BB00000, 0x1000, lens_rd, lens_wr, NULL });
 }

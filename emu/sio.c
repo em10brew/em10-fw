@@ -14,6 +14,7 @@
  * may answer with an RX byte (the Alex link is full duplex, one byte back per
  * byte sent). */
 #include "emu.h"
+#include "models.h"
 
 #define NCH 6
 static const uint32_t base[NCH] = { 0x98200000, 0x98300000, 0x98500000, 0x98600000, 0x98400000, 0x98700000 };
@@ -136,7 +137,7 @@ void alex_frame_reset(void) { alex_pos = 0; }
  * zeros. */
 #define ALEX_LAT 200000 /* answer to a request: slower than the firmware takes to arm the edge interrupt */
 #define ALEX_BUSY 200000 /* the low pulse after a chunk: longer than the firmware takes to re-arm */
-#define BC_RXLEN 0x606C6114
+#define BC_RXLEN (fw->bc_rxlen)
 static int alex_req, alex_rdy, alex_rdy_next;
 /* IS unit request line (GPIO 0xA3, handler 0x7DAD1A38): the unit raises it
  * when it has something for the body, which then reads it. */
@@ -161,12 +162,12 @@ static void alex_tick(void)
 {
 	if (bc_rq_due && emu_ns >= bc_rq_due) {
 		bc_rq_due = 0;
-		gpio_set(0xA3, 1);
+		gpio_set(fw->bc_rq, 1);
 	}
 	if (alex_rdy_due && emu_ns >= alex_rdy_due) {
 		alex_rdy_due = 0;
 		alex_rdy = alex_rdy_next;
-		gpio_set(0x9D, alex_rdy);
+		gpio_set(fw->alex_rdy, alex_rdy);
 		/* end of a chunk's low pulse: ready again while the request holds */
 		if (!alex_rdy && alex_req && bc.on == 1) alex_rdy_at(1, ALEX_BUSY);
 	}
@@ -186,7 +187,7 @@ static void bc_chunk_done(void)
 		 * capture's exposure, 0x17 after it */
 		if (bc.cmd == 0x05 || bc.cmd == 0x19 || bc.cmd == 0x17) { bc.notify = bc.cmd; bc_rq_due = emu_ns + 1000000; }
 	}
-	if (bc.rx) gpio_set(0xA3, 0);
+	if (bc.rx) gpio_set(fw->bc_rq, 0);
 	if (!bc.rx && bc.len < 63) bc.rx = 1;
 	else if (bc.rx && bc.len < 63) bc.rx = 0;
 	bc.pos = 0;

@@ -194,6 +194,27 @@ takes ~4 s. The camera's cpu0 runs 73.9 one-byte nops per microsecond
 deadlines after some seconds (`cam 0A093000 00000597`), sooner with a card
 to mount, and the GUI then ignores keys; the camera never misses them.
 
+## The E-M10 Mark II
+
+Give it the Mark II's blocks and BIN and it boots that instead:
+
+```sh
+./em10emu -s 6 -N nand2.img -m core ../donors/em10mk2/fw.dissected ../donors/OLY_E_120_1400_0000_0000.BIN
+```
+
+`models.c` has one row per camera (hook addresses, pins, dial, vector pages);
+the model word in the BIN's header picks it, and the Mark I is the default. A
+new hook or pin goes in both rows. Addresses in this file and in comments are
+the Mark I's; `../notes/em10mk2-map.txt` has the others. `shot.py`, `core.py`
+and `rtos.py` take either camera's core. `keys.py` boots it when given the two
+paths, but on `../emu-state/nand.img`, which holds the Mark I's settings.
+
+Stock 1.4 reaches the shooting screen, the menu and playback, and takes
+pictures. The full press is pin 0x52 there (`!pin 52=0`), the half press the
+same as below. Its card needs a partition table and 32 KiB clusters
+(`../notes/em10mk2.md`). There is no `EMU_LENS`, `EMU_BOOT` or `EMU_DUMP`
+for it; movies have not been tried.
+
 ## The shutter button
 
 Its first stage is power input 1 and its second GPIO pin 0x3D, both active
@@ -256,7 +277,9 @@ focus position (0 to 2000 pulses) and a zoom encoder. In a console script
 the lens in MF, and `!zoom N` sets the zoom encoder (0-7). `EMU_LENS_LOG=1`
 logs the commands and each move, `=2` every status poll as well.
 `EMU_LENS=2` is the same lens refusing direct focus moves (`B_ A2`-`A4`)
-while sync is on. `EMU_LENS_VER=hex` sets its protocol version.
+while sync is on, and `EMU_LENS_IGNORE=N` makes it ignore, for the sum of 1, 2
+and 4, live view's offset moves, its absolute ones and the direct ones.
+`EMU_LENS_VER=hex` sets its protocol version.
 
 The lens is built from the body's side of the link: it answers what the
 body's parsers accept, and its tables, flags, speed and pulse range are made

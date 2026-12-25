@@ -17,14 +17,21 @@ TTW = {1: "slp", 2: "dly", 4: "sem", 8: "flg", 0x10: "sdtq", 0x20: "rdtq", 0x40:
        0x80: "mtx", 0x100: "smbf", 0x200: "rmbf", 0x400: "cal", 0x800: "acp", 0x1000: "mpf", 0x2000: "mpl"}
 STATE = {1: "RUN", 2: "RDY", 4: "WAI", 8: "SUS", 0xc: "WAS", 0x10: "DMT"}
 KBLK = 0x8FF00004
-REGISTRY = {0: 0x7D9F0B88, 1: 0x7D9F1C86, 2: 0x7D9F200A}   # static task names
-DYNAMIC = 0xA0A3E6D0                                       # + 0x480 per core
+# per firmware, by block 00's address: its end, the static task names, the
+# dynamic table (+ 0x480 per core) and the file
+MODELS = {
+    0x7D991020: (0x7EBB0000, (0x7D9F0B88, 0x7D9F1C86, 0x7D9F200A), 0xA0A3E6D0,
+                 "../unpacked/OLY_E_113_1400.dissected/00.main-code-01.bin"),
+    0x60021020: (0x61480FE0, (0x60095300, 0x60096368, 0x60096890), 0xA1BE33D0,
+                 "../donors/em10mk2/fw.dissected/00.main-code-01.bin"),
+}
+CODE = 0x7D991020
 
 
 def names(block, cpu):
     """id -> name from the static registry in block 00."""
     blk = open(block, "rb").read()
-    a, out = REGISTRY[cpu] - 0x7D991020, {}
+    a, out = MODELS[CODE][1][cpu] - CODE, {}
     while True:
         nm, i = blk[a:a + 24], struct.unpack_from("<H", blk, a + 24)[0]
         k = nm.find(b"\0")
@@ -37,7 +44,7 @@ def names(block, cpu):
 
 def dynamic(c, cpu):
     """id -> name for the tasks acre_tsk made at run time."""
-    b, out = DYNAMIC + 0x480 * cpu, {}
+    b, out = MODELS[CODE][2] + 0x480 * cpu, {}
     for k in range(64):
         nm = c.read(b + 0x12 * k, 16).split(b"\0")[0]
         if nm:
@@ -51,15 +58,17 @@ def frames(c, t):
     out = []
     for i in range(128):
         v = c.u32(sp + 4 * i)
-        if 0x7D991020 <= v < 0x7EBB0000:
+        if CODE <= v < MODELS[CODE][0]:
             out.append(v)
     return out
 
 
 def main():
+    global CODE
     c = Core(sys.argv[1])
+    CODE = next((a for a in MODELS if c.read(MODELS[a][1][0], 8) == b"DBG_OUT\0"), CODE)
     block = (sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith("-") else
-             "../unpacked/OLY_E_113_1400.dissected/00.main-code-01.bin")
+             MODELS[CODE][3])
     deep = "-f" in sys.argv
     for cpu in range(3):
         blk = c.u32(KBLK + 4 * cpu)

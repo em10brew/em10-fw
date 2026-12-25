@@ -25,15 +25,17 @@
  * the image processor, side B +0xA09C..) or it goes to the codec. Format 0x304 (a 320x240 copy for the face detector) is not made.
  *
  * What is the firmware's own in a developed picture: the crop and sizes, the
- * white balance gains (+0x3D0, R B G G over 128), the colour matrix (+0x3E0,
- * over 128), the black level (+0x3C0, quarter steps; BLACK while it is zero, as
- * the optical black unit is not modelled), the two chroma curves and the colour
+ * white balance gains (R B G G over 128) and the colour matrix (over 128), at
+ * dev_gain and dev_matrix in models.c, the black level (0x10 before the gains,
+ * quarter steps; BLACK while it is zero, as the optical black unit is not
+ * modelled), the two chroma curves and the colour
  * key (YC stage registers), the quantiser tables, the rate control and the
  * file. What is a stand-in: the demosaic (bilinear, or a plain average when the
  * picture gets smaller), the sRGB curve in place of the camera's tone curve,
  * and WHITE. There is no sharpening, noise filter, lens correction, shading or
  * art filter. So the colours are not the camera's. */
 #include "emu.h"
+#include "models.h"
 
 #include <jpeglib.h>
 
@@ -177,13 +179,13 @@ typedef struct { int black[4], gain[3], m[9]; yc_t yc; } devp_t;
 static void dev_params(uint32_t par, const uint32_t *ycw, devp_t *d)
 {
 	for (int i = 0; i < 4; i++) {
-		int b = mem_rd(par + 0x3c0 + 2 * i, 2);
+		int b = mem_rd(par + fw->dev_gain - 0x10 + 2 * i, 2);
 		d->black[i] = b ? b / 4 : BLACK;
 	}
-	d->gain[0] = mem_rd(par + 0x3d0, 2);
-	d->gain[2] = mem_rd(par + 0x3d2, 2);
-	d->gain[1] = mem_rd(par + 0x3d4, 2);
-	for (int i = 0; i < 9; i++) d->m[i] = (int16_t)mem_rd(par + 0x3e0 + 2 * i, 2);
+	d->gain[0] = mem_rd(par + fw->dev_gain, 2);
+	d->gain[2] = mem_rd(par + fw->dev_gain + 2, 2);
+	d->gain[1] = mem_rd(par + fw->dev_gain + 4, 2);
+	for (int i = 0; i < 9; i++) d->m[i] = (int16_t)mem_rd(par + fw->dev_matrix + 2 * i, 2);
 	yc_regs(ycw, &d->yc);
 	if (gamma_lut[65535]) return;
 	for (int i = 0; i < 65536; i++) {

@@ -257,6 +257,7 @@ extern int trace, trace_calls;
 
 /* soc.c */
 void soc_init(void);
+void onchip_select(int cpu);
 void soc_set_pwrheld(int mask);   /* power/wake inputs at 0x98E00058.. */
 int soc_get_pwrheld(void);
 void soc_tick(uint64_t cycles);

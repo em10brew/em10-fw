@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'tools'))
 import gui_images as G
 
 LAYER_PAL = 0x7E76515C
+LAYER_PAL_MK2 = 0x60F2F95C     # E-M10 Mark II, whose block 00 runs at 0x60021020
 DCON = 0xFFFFF000       # the display controller's registers, a page em10emu -m adds
 UPPER, LOWER, STATUS = 0x3d65da00, 0x3d764200, 0x3d86aa00
 
@@ -36,7 +37,7 @@ def cpu_addr(a):
 
 
 def shadow(c, layer, n):
-    b = c.read(c.u32(LAYER_PAL + 4 * layer), 4 * n)
+    b = c.read(c.u32((LAYER_PAL if c.u32(0x7D991020) else LAYER_PAL_MK2) + 4 * layer), 4 * n)
     pal = [(b[i], b[i + 1], b[i + 2], b[i + 3] * 255 // 31) for i in range(0, 4 * n, 4)]
     if n > 128:                 # the hardware drops bit 7 of the index
         return pal[:128] * 2

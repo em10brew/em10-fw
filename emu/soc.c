@@ -1,10 +1,24 @@
 /* TruePic VII SoC: memory map and peripherals, filled in as the firmware
  * reaches them. Unknown MMIO is logged with the accessing PC. */
 #include "emu.h"
+#include "models.h"
 
 uint8_t *dram;    /* 512 MiB, phys 0x20000000; cached at 0x6…, uncached at 0xA… */
 uint8_t *onchip;  /* at 0x47000000; the boot ROM loads the first stage (0x7800 bytes) at +0x1000 */
 #define ONCHIP_SIZE 0x10000u
+
+/* Every core boots with SP = 0x47000FFC and copies the memcpy and memset
+ * helpers to 0x47001000 for itself, so this RAM looks like each core's own.
+ * On the Mark II it has to be: cpu1 and cpu2 start while cpu0 still has return
+ * addresses there. The Mark I runs either way and keeps the one buffer. */
+static uint8_t *onchip_of[NCPU];
+void onchip_select(int cpu)
+{
+	static int now;
+	if (!fw->onchip_percore || cpu == now) return;
+	now = cpu;
+	mem_map_ram(0x47000000, ONCHIP_SIZE, onchip_of[cpu], "onchip");
+}
 #define DRAM_SIZE 0x20000000u
 
 uint32_t sysreg_rd(cpu_t *c, uint32_t off, int size)
@@ -64,7 +78,9 @@ static unk_t *unk_find(uint32_t a)
 /* Status bits of otherwise unmodelled blocks: on read, `clr` bits read 0
  * (busy flags the firmware waits on) and `set` bits read 1 (ready/done). */
 static const struct { uint32_t addr, clr, set; const char *what; } quirks[] = {
-	{ 0, 0, 0, NULL },
+	/* a core's data cache control, 0x400 apart: the Mark II's flush
+	 * (0x6007F577) sets bit 4 and waits for it to clear */
+	{ 0x98100000, 0x10, 0, "cache" }, { 0x98100400, 0x10, 0, "cache" }, { 0x98100800, 0x10, 0, "cache" },
 };
 
 /* EMU_IOTRACE=base,size: log every access to unmodelled MMIO in that range */
@@ -466,7 +482,7 @@ void soc_init(void)
 	 * everywhere, EMU_GARBAGE=all noise everywhere. */
 	const char *g = getenv("EMU_GARBAGE");
 	if (!g || strcmp(g, "0")) {
-		uint32_t lo = 0x3D991020u - 0x20000000u, hi = 0x3EB91000u - 0x20000000u, x = 0x2545F491;
+		uint32_t lo = (fw->code & 0x1fffffff), hi = (fw->code_end & 0x1fffffff), x = 0x2545F491;
 		if (g && !strcmp(g, "all")) lo = 0, hi = DRAM_SIZE;
 		for (uint32_t i = lo & ~3u; i < hi; i += 4) {
 			x ^= x << 13; x ^= x >> 17; x ^= x << 5;
@@ -479,14 +495,14 @@ void soc_init(void)
 	/* the Mode bank at 0x7FFEA000 is read as a whole 0x20000 flash block,
 	 * so RAM runs past 0x80000000 */
 	mem_map_ram(0x80000000, 0x100000, mem_alloc(0x100000), "dram-tail");
-	onchip = mem_alloc(ONCHIP_SIZE);
+	for (int i = 0; i < NCPU; i++) onchip_of[i] = mem_alloc(ONCHIP_SIZE);
+	onchip = onchip_of[0];
 	mem_map_ram(0x47000000, ONCHIP_SIZE, onchip, "onchip");
 	for (int i = 0; i < NCPU; i++) {
 		/* vector pages each core's IVAR low halves are linked against */
-		static const uint32_t vbase[NCPU] = { 0x7D9A0000, 0x7D9C0000, 0x7DA70000 };
 		cpus[i].id = i;
 		cpus[i].irq_level = 7;
-		cpus[i].vbase = vbase[i];
+		cpus[i].vbase = fw->vbase[i];
 	}
 }
 

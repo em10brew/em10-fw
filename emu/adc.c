@@ -8,19 +8,21 @@
  *      +0x34 status
  * Conversions finish at once; readings come from `level` (10-bit). */
 #include "emu.h"
+#include "models.h"
 
 #define IRQ_ADC 114
 
 /* channel bit k of the scan unit <-> driver channel ids 04 0d 22 26 15 16 29
- * (table at 0x7DA61858; 04 is the battery check) */
-static uint16_t level[8] = { 0x300, 0x200, 0x200, 0x200, 0x200, 0x200, 0x200, 0x200 };
+ * (table at 0x7DA61858; 04 is the battery check, 0x300 in adc_init). The Mark
+ * II has 22 29 16 .. 15 0d 26 04 (0x60113720). */
+static uint16_t level[8] = { 0x200, 0x200, 0x200, 0x200, 0x200, 0x200, 0x200, 0x200 };
 
 /* Channel 0x15 (bit 4) is the mode dial, a resistor ladder: the level picks
  * a position through the thresholds at 0x7DBC1520 and the position a mode
  * through 0x7DBC1558 (0 iAUTO 0x31, 1 P, 2 A, 3 S, 4 M, 5 movie 0x0A,
  * 6 photo story 0x39, 7 SCN 0x2A, 8 ART 0x33). EMU_DIAL=n sets position n
  * (default 1, P); the level used is the middle of its band. */
-static const uint16_t dial_band[10] = { 0, 0x13, 0x3e, 0x6d, 0xa0, 0xd7, 0x110, 0x14b, 0x188, 0x282 };
+static const uint16_t dial_band[9] = { 0, 0x13, 0x3e, 0x6d, 0xa0, 0xd7, 0x110, 0x14b, 0x188 };
 static uint32_t r[0x40];
 static uint64_t c_next;
 
@@ -68,7 +70,11 @@ uint64_t adc_next_event(void)
 
 void adc_init(void)
 {
+	level[fw->adc_battery] = 0x300;
 	int d = getenv("EMU_DIAL") ? atoi(getenv("EMU_DIAL")) : 1;
-	if (d >= 0 && d < 9) level[4] = (dial_band[d] + dial_band[d + 1]) / 2;
+	if (d >= 0 && d < 9) {
+		d = fw->dial[d];
+		level[4] = (dial_band[d] + (d < 8 ? dial_band[d + 1] : fw->dial_top)) / 2;
+	}
 	mem_map_io(&(mmio_t){ "adc", 0x98C00000, 0x1000, adc_rd, adc_wr, NULL });
 }

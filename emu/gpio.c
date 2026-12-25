@@ -26,9 +26,10 @@
  * +0x1464 +4g, IRQ 34 + g). An edge on a pin's input sets its rise or fall bit
  * in status (write 1 clears); the IRQ is high while status & enable. */
 #include "emu.h"
+#include "models.h"
 
 #define NPIN 0xC2
-#define PIN_TABLE 0x7D998364
+#define PIN_TABLE (fw->pin_table)
 
 static uint32_t reg[0x800];
 static int16_t pin_at[0x800];          /* register index -> pin, -1 if none */
@@ -45,7 +46,7 @@ static void tim_irq(void)
 		irq_set(IRQ_GIO_TIMER + k, (reg[0xc4 / 4 + k] & reg[0xdc / 4 + k]) != 0);
 }
 
-#define SLOTS 0x7DA62FA0
+#define SLOTS (fw->pin_slots)
 #define NSLOT 0xBC
 static struct { int pin, st, en, irq; uint32_t rise, fall; } slot[NSLOT];
 
@@ -70,21 +71,8 @@ static void edge(int p, int from, int to)
 	for (int i = 0; i < NSLOT; i++)
 		if (slot[i].pin == p) reg[slot[i].st] |= to ? slot[i].rise : slot[i].fall;
 	edge_irq();
-	if (p == 0xB6) alex_request(to);
+	if (p == fw->alex_req) alex_request(to);
 }
-
-static const struct { int pin, level; const char *what; } inputs[] = {
-	{ 0x9D, 0, "Alex sub-CPU ready, driven by alex_request() in sio.c" },
-	{ 0x70, 0, "HDMI hot-plug detect: 1 makes the camera-on check (0x7D9B0F2F) refuse" },
-	{ 0x13, 1, "AV-out cable detect, active low (camera-on check 0x7DA85788, \"ErrLeVideo\")" },
-	/* the keys of scan group 1 (pins 0x7DBC13AC, key codes 0x7DBC1360),
-	 * active low with pull-ups, all high on the camera at rest */
-	{ 0x3D, 1, "shutter button, second stage (key 0x101, TRIG2)" },
-	{ 0x0E, 1, "key 0x1215" }, { 0x17, 1, "key 0x120A" },
-	{ 0x14, 0, "key 0x121C, the lens mount switch: 1 is a lens on the mount, set by EMU_LENS (lens.c)" },
-	{ 0x18, 1, "key 0x1209" }, { 0x19, 1, "key 0x0B" }, { 0x1A, 1, "key 0x87, playback" },
-	{ 0x1D, 1, "key 0x2302" },
-};
 
 static uint32_t gpio_rd(void *ctx, uint32_t off, int size)
 {
@@ -176,8 +164,8 @@ void gpio_init(void)
 		}
 		logmsg("dump: %d input pins held high as on the camera\n", n);
 	}
-	for (size_t i = 0; i < sizeof inputs / sizeof *inputs; i++) level[inputs[i].pin] = inputs[i].level;
-	if (lens_present()) level[0x14] = 1;
+	for (int i = 0; i < fw->ninputs; i++) level[fw->inputs[i].pin] = fw->inputs[i].level;
+	if (lens_present() && fw->lens_pin >= 0) level[fw->lens_pin] = 1;
 	/* EMU_PIN=pin=level[,…] (hex pin): force more input levels */
 	for (const char *e = getenv("EMU_PIN"); e && *e;) {
 		char *q;

@@ -1,8 +1,9 @@
-/* em10emu: run the E-M10 v1.4 firmware.
+/* em10emu: run the E-M10 (Mark I) or E-M10 Mark II v1.4 firmware (models.c).
  *   em10emu [-t] [-c] [-n insns] [-N nand.img] DISSECTED_DIR FIRMWARE.BIN
  * DISSECTED_DIR is oly_fw_manip's OLY_E_113_1400.dissected (unpacked/ or
  * patched/); the BIN supplies the block headers. -c logs first calls. */
 #include "emu.h"
+#include "models.h"
 #include <unistd.h>
 
 extern uint8_t *dram;
@@ -75,6 +76,7 @@ int main(int argc, char **argv)
 		return 2;
 	}
 	char p[4096];
+	model_select(argv[optind + 1]);
 	soc_init();
 	nand_init(nandpath);
 	hle_init(argv[optind], argv[optind + 1]);
@@ -86,7 +88,7 @@ int main(int argc, char **argv)
 	 * flash itself and skips the 0xFF padding between them, so code placed
 	 * in that padding is not in RAM on the camera. EMU_FULLLOAD=1 loads
 	 * the whole block as earlier versions did. */
-		load(p, 0x7D991020, getenv("EMU_FULLLOAD") ? 0 : 0x7D9A0000 - 0x7D991020);
+		load(p, fw->code, getenv("EMU_FULLLOAD") ? 0 : fw->loaded_to - fw->code);
 	hle_load_files();
 	gpio_init(); /* reads the firmware's pin table */
 
@@ -102,23 +104,9 @@ int main(int argc, char **argv)
 		printf("%ld insns, %ld length mismatches\n", n, bad);
 		return 0;
 	}
-	/* Boot loader hand-off block at 0x60000000, as the camera's loader
-	 * leaves it (SYSDUMP Info, test 26): flash areas {size, dram, flash, 0}
-	 * in pairs, primary then copy: 0x800 at 0x400F0000 / 0x40110000 to
-	 * 0xBFFFA000, the 0x10000 Mode_Bank at 0x400E0000 / 0x40100000 to
-	 * 0xBFFEA000, the 0x20000 Bank at 0x400A0000 / 0x400C0000 to
-	 * 0xBFFCA000. */
-	static const struct { uint32_t off, v; } boot[] = {
-		{ 0x00, 0x800 }, { 0x04, 0xBFFFA000 }, { 0x08, 0x400F0000 },
-		{ 0x1C, 0x800 }, { 0x20, 0xBFFFA000 }, { 0x24, 0x40110000 },
-		{ 0x10, 0x10000 }, { 0x14, 0xBFFEA000 }, { 0x18, 0x400E0000 },
-		{ 0x2C, 0x10000 }, { 0x30, 0xBFFEA000 }, { 0x34, 0x40100000 },
-		{ 0x38, 0x20000 }, { 0x3C, 0xBFFCA000 }, { 0x40, 0x400A0000 },
-		{ 0x54, 0x20000 }, { 0x58, 0xBFFCA000 }, { 0x5C, 0x400C0000 },
-	};
 	if (!hle_boot())
-		for (size_t i = 0; i < sizeof boot / sizeof *boot; i++) mem_wr(0x60000000 + boot[i].off, boot[i].v, 4);
-	mem_wr(0x60000072, getenv("EMU_VERBOSE") ? 2 : 0, 1); /* firmware debug print level */
+		for (int i = 0; i < fw->nhandoff; i++) mem_wr(0x60000000 + fw->handoff[i][0], fw->handoff[i][1], 4);
+	if (fw->verbose) mem_wr(fw->verbose, getenv("EMU_VERBOSE") ? 2 : 0, 1); /* firmware debug print level */
 
 	if (ui_on) ui_init();
 	cpu_t *c = &cpus[0];
@@ -128,7 +116,7 @@ int main(int argc, char **argv)
 		c->regs[REG_PC] = 0x47001000;
 		c->regs[REG_SP] = 0x47000FFC; /* the mask ROM's stack */
 	} else {
-		c->regs[REG_PC] = 0x7D991020;
+		c->regs[REG_PC] = fw->code;
 		c->regs[REG_SP] = 0x47000FF0; /* the boot loader's stack; c_start resets it */
 	}
 	cpu_run(budget, (uint64_t)(seconds * 1e9));

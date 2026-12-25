@@ -19,6 +19,7 @@
  * Closing the window ends the run; EMU_UI_SHOT=file.ppm keeps the last
  * frame shown. */
 #include "emu.h"
+#include "models.h"
 
 int ui_on;
 
@@ -31,8 +32,8 @@ int ui_on;
 #define W 720
 #define H 480
 #define FRAME_NS 33333333ull
-#define TOP_STATE 0x606C9A72
-#define LAYER_PAL 0x7E76515C
+#define TOP_STATE (fw->top_state)
+#define LAYER_PAL (fw->layer_pal)
 
 static SDL_Window *win;
 static SDL_Renderer *ren;

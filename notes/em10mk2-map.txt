@@ -1,0 +1,402 @@
+E-M10 (Mark I) 1.4 -> E-M10 Mark II 1.4 addresses. Made with tools/fwmatch.py; notes/em10mk2.md explains it.
+
+read     both sides read by hand
+ran      em10emu uses it to boot the Mark II's firmware
+sure     matcher, 0.9 or more of the function's instructions or of the references agree
+likely   0.6 to 0.9: the right function, but look before using an address inside it
+weak     below 0.6: a lead
+gone     nothing like it on the Mark II
+unknown  not found
+
+loader   10 likely, 7 ran, 37 read, 43 sure, 2 unknown, 2 weak
+emu      15 likely, 28 ran, 11 read, 90 sure, 23 unknown, 10 weak
+patch    1 gone, 23 likely, 1 ran, 33 read, 54 sure, 20 unknown
+plugins  1 read, 4 sure
+
+60452fb4  615e6dc0  sure    loader                  data, 21 of 21 references agree
+60452fd0  615e6ddc  sure    loader                  data, 3 of 3 references agree
+606ba2dc  -         unknown emu
+606bb390  6182d73c  sure    loader                  data, 10 of 10 references agree
+606bb396  6182d742  likely  loader                  data, 5 of 6 references agree
+606bb39a  6182d748  sure    loader                  data, 3 of 3 references agree
+606c6114  6182f744  ran     emu                     emu/models.c, bc_rxlen: em10emu runs with it
+606c63ac  6184409c  sure    loader                  data, 21 of 21 references agree
+606c9a72  6184835a  ran     emu                     emu/models.c, top_state: em10emu runs with it
+606eee58  61861f4c  sure    emu                     data, 2 of 2 references agree
+606eee60  61861f54  sure    emu                     data, 2 of 2 references agree
+606ef128  6186221c  sure    emu                     data, 1 of 1 references agree
+606ef250  6186233c  sure    emu                     data, 3 of 3 references agree
+6074f71c  618a1520  sure    loader                  data, 8 of 8 references agree
+6077332c  618c848c  likely  loader                  data, 3 of 5 references agree
+7d971400  -         unknown emu                     second boot stage, not in the BIN
+7d971a2a  -         unknown emu                     second boot stage, not in the BIN
+7d971b5f  -         unknown emu                     second boot stage, not in the BIN
+7d971b77  -         unknown emu                     second boot stage, not in the BIN
+7d971c15  -         unknown emu                     second boot stage, not in the BIN
+7d971c18  -         unknown emu                     second boot stage, not in the BIN
+7d971ce9  -         unknown emu                     second boot stage, not in the BIN
+7d9760c7  -         unknown emu                     second boot stage, not in the BIN
+7d991020  60021020  read    emu loader patch        start of block 00
+7d9914dd  60021493  sure    emu                     order, score 0.96 of 226 insns, votes 0:0, +0x8b in 0x7d991452 -> 0x60021408
+7d9922ac  6002243b  read    emu                     ERASE, by its log string
+7d992410  600224fb  read    emu plugins             READ; its callers use [d2,d3,a2,a3],32, 40 on the Mark I
+7d9925a6  600226f4  read    emu                     READ's ret
+7d994bd7  -         unknown emu
+7d996baf  60022f11  sure    emu                     refs, score 1.00 of 4 insns, votes 5:0
+7d998364  60025c8c  ran     emu                     emu/models.c, pin_table: em10emu runs with it
+7d9988e8  -         gone    patch                   no such table: sections at 0x60026cd0, ends in sub_6004200d
+7d9a0000  60030000  read    emu                     cpu0 vector page (c_start writes its low halves)
+7d9a37eb  60033735  sure    emu                     code, score 1.00 of 45 insns, votes 4:0
+7d9a730b  6003718b  sure    emu                     refs, score 1.00 of 1 insns, votes 2:0
+7d9b0ea2  600418fb  likely  emu                     name, score 0.85 of 66 insns, votes 0:0
+7d9b0f2f  60041973  likely  emu                     name, score 0.85 of 66 insns, votes 0:0, +0x8d in 0x7d9b0ea2 -> 0x600418fb
+7d9b12a2  6004241b  ran     emu                     emu/models.c, key_post: em10emu runs with it
+7d9b408c  -         unknown emu
+7d9b40be  -         unknown emu
+7d9b41a4  -         unknown emu
+7d9c0000  60068000  read    emu                     cpu1 vector page
+7d9c0050  60068050  read    emu                     in the cpu1 vector page
+7d9c580c  60088483  sure    loader                  code, score 1.00 of 20 insns, votes 354:3
+7d9c5851  600884cc  sure    loader                  code, score 1.00 of 13 insns, votes 375:1
+7d9c5ab8  6006d72f  ran     emu                     emu/models.c, irq_register: em10emu runs with it
+7d9c993b  6007179b  weak    emu                     refs, score 0.40 of 68 insns, votes 19:0
+7d9ca07f  60071f50  sure    loader                  name, score 0.98 of 167 insns, votes 1:0
+7d9ca2a2  6007218f  sure    patch                   name, score 0.98 of 167 insns, votes 1:0, +0x223 in 0x7d9ca07f -> 0x60071f50
+7d9ca2a8  60072195  sure    loader                  name, score 0.98 of 167 insns, votes 1:0, +0x229 in 0x7d9ca07f -> 0x60071f50
+7d9ca2b9  600721a6  sure    loader                  name, score 0.98 of 167 insns, votes 1:0, +0x23a in 0x7d9ca07f -> 0x60071f50
+7d9ca4cb  600723b8  sure    loader                  name, score 0.98 of 162 insns, votes 1:0
+7d9ca6f8  60072601  sure    patch                   name, score 0.98 of 162 insns, votes 1:0, +0x22d in 0x7d9ca4cb -> 0x600723b8
+7d9ca6fe  60072607  sure    loader                  name, score 0.98 of 162 insns, votes 1:0, +0x233 in 0x7d9ca4cb -> 0x600723b8
+7d9ca716  6007261f  sure    loader                  name, score 0.98 of 162 insns, votes 1:0, +0x24b in 0x7d9ca4cb -> 0x600723b8
+7d9ca866  6007276f  sure    emu                     code, score 1.00 of 26 insns, votes 51:0, +0x21 in 0x7d9ca845 -> 0x6007274e
+7d9cba1c  600737e9  ran     emu                     emu/models.c, write: em10emu runs with it
+7d9d7e4d  6007b4f9  sure    emu                     code, score 1.00 of 217 insns, votes 1:0
+7d9d8717  6007bdc3  sure    emu                     code, score 1.00 of 74 insns, votes 1:0
+7d9dac41  6007e351  likely  emu                     order, score 0.84 of 188 insns, votes 3:0
+7d9dae05  6007e523  sure    emu                     order, score 0.91 of 44 insns, votes 2:0
+7d9db036  6007e74d  sure    emu                     code, score 1.00 of 32 insns, votes 1:0
+7d9db077  6007e78e  sure    emu                     refs, score 0.94 of 18 insns, votes 1:0
+7d9db15c  6007e874  likely  emu                     order, score 0.79 of 192 insns, votes 1:0
+7d9db37f  6007eac8  sure    emu                     code, score 1.00 of 151 insns, votes 0:0
+7d9db6ad  6007ed42  sure    emu                     code, score 1.00 of 27 insns, votes 8:1
+7d9db941  6007efd6  sure    emu                     code, score 1.00 of 26 insns, votes 1:0
+7d9dbdc5  6007f542  sure    emu                     code, score 1.00 of 13 insns, votes 1:0
+7d9dbde7  6007f564  sure    emu                     order, score 1.00 of 5 insns, votes 6:0
+7d9dbdfa  6007f577  read    loader                  data cache flush; more steps here, same call
+7d9dd7a1  60081b34  sure    emu                     code, score 1.00 of 38 insns, votes 57:0
+7d9dd801  60081b90  sure    emu                     code, score 1.00 of 38 insns, votes 9:0
+7d9dd861  60081bec  sure    emu                     code, score 1.00 of 20 insns, votes 2:0
+7d9dda90  60081e13  read    emu                     in it
+7d9dea2e  60082aaf  read    emu                     its handler; waits for exactly the outputs of the job
+7d9e1690  60022bec  sure    emu                     refs, score 0.92 of 23 insns, votes 1:0
+7d9e2034  60086952  sure    emu                     code, score 1.00 of 37 insns, votes 2:0
+7d9e2092  600869b0  sure    emu                     code, score 1.00 of 23 insns, votes 2:0
+7d9e21f4  60086b12  sure    emu                     strings, score 1.00 of 210 insns, votes 6:0
+7d9e28a2  600871b2  sure    loader                  strings, score 0.99 of 79 insns, votes 20:8
+7d9e3d68  60088705  sure    loader                  code, score 1.00 of 27 insns, votes 117:0
+7d9e7d1f  6008c8fa  sure    emu                     code, score 1.00 of 159 insns, votes 1:0
+7d9e8851  6008d47a  sure    emu                     code, score 1.00 of 151 insns, votes 1:0
+7d9e8bd2  6008d849  sure    emu                     code, score 1.00 of 88 insns, votes 1:0
+7d9f0b88  60095300  sure    emu                     data, 2 of 2 references agree
+7d9f1c86  60096368  sure    emu                     data, 2 of 2 references agree
+7d9f200a  60096890  sure    emu                     data, 5 of 5 references agree
+7da61858  60113720  sure    emu                     data, 6 of 6 references agree
+7da62fa0  60115300  ran     emu                     emu/models.c, pin_slots: em10emu runs with it
+7da64808  60116b88  likely  emu                     order, score 0.84 of 915 insns, votes 0:0, +0x51f in 0x7da642e9 -> 0x60116649
+7da65d5c  601180f0  sure    emu                     data, 47 of 47 references agree
+7da65f9c  60118330  sure    emu                     data, 1 of 1 references agree
+7da6602c  601183c0  sure    emu                     data, 1 of 1 references agree
+7da70000  60128000  read    emu                     cpu2 vector page
+7da841e1  60134261  sure    emu                     code, score 1.00 of 26 insns, votes 80:0
+7da85788  6018b3c5  weak    emu                     name, score 0.33 of 113 insns, votes 1:0, +0x6f in 0x7da85719 -> 0x6018b350, this insn differs
+7da858b4  6018b7ad  weak    emu                     refs, score 0.40 of 486 insns, votes 1:0
+7da858f7  6018b868  ran     emu                     emu/models.c, first_display: em10emu runs with it
+7da8b508  6017f252  likely  loader                  strings, score 0.75 of 66 insns, votes 97:0
+7da8bde8  6017fdc7  sure    loader                  refs, score 1.00 of 5 insns, votes 1:0
+7da8c200  -         unknown loader
+7da9087a  60134d19  sure    emu                     code, score 1.00 of 156 insns, votes 0:0
+7da910d1  60135139  sure    emu                     code, score 1.00 of 101 insns, votes 5:0
+7da911e1  601353e5  sure    emu                     code, score 1.00 of 208 insns, votes 0:0
+7da9147e  60135682  likely  emu                     order, score 0.86 of 287 insns, votes 1:0
+7da9185c  -         unknown emu
+7da9528b  60138ccb  sure    emu                     code, score 1.00 of 34 insns, votes 3:0
+7da998b4  -         unknown emu
+7daaab1e  -         unknown emu
+7daab688  60150e58  sure    emu                     code, score 1.00 of 50 insns, votes 0:0
+7daac37d  60151a2e  likely  emu                     order, score 0.81 of 272 insns, votes 0:0
+7daad2a3  6014c5a6  sure    loader                  code, score 1.00 of 23 insns, votes 25:0
+7dab8093  6015d7c0  weak    emu loader              refs, score 0.46 of 1316 insns, votes 7:0
+7daba381  -         unknown emu
+7dac0ab2  60166b56  sure    loader                  refs, score 0.95 of 38 insns, votes 3:0
+7dac122c  601676ec  likely  emu                     order, score 0.64 of 19 insns, votes 1:0
+7dac28dd  60169014  sure    emu                     code, score 1.00 of 26 insns, votes 2:0
+7dac9676  60170138  likely  loader                  refs, score 0.82 of 25 insns, votes 42:0
+7dad1a38  6017ad0c  sure    emu                     order, score 0.96 of 24 insns, votes 1:0
+7dad1d1e  6017afee  sure    emu                     code, score 1.00 of 39 insns, votes 1:0
+7dad1f81  6017b250  sure    emu                     name, score 0.94 of 36 insns, votes 2:0
+7dafee3e  60226ef8  sure    emu                     code, score 1.00 of 36 insns, votes 1:0
+7db151df  60240899  sure    emu                     code, score 1.00 of 117 insns, votes 1:0
+7db152d2  6024098c  sure    emu                     code, score 1.00 of 117 insns, votes 1:0, +0xf3 in 0x7db151df -> 0x60240899
+7db152ff  602409b9  sure    emu                     code, score 1.00 of 60 insns, votes 1:0
+7db153ae  60240a68  sure    emu                     code, score 1.00 of 60 insns, votes 1:0
+7db160e0  6024179e  sure    emu                     code, score 1.00 of 139 insns, votes 1:0
+7db18b91  60243bcc  sure    emu                     order, score 1.00 of 8 insns, votes 0:0
+7db25aae  60257258  likely  emu                     order, score 0.83 of 81 insns, votes 21:0
+7db2ad35  6025c8e4  sure    emu                     order, score 1.00 of 2 insns, votes 21:0
+7db32bdf  6018582d  ran     emu                     emu/models.c, lens_trouble: em10emu runs with it
+7db4583f  60277146  sure    emu                     code, score 1.00 of 160 insns, votes 1:0
+7db47330  60278d7c  sure    emu                     code, score 1.00 of 29 insns, votes 0:0
+7db477e0  6027923b  sure    emu                     code, score 1.00 of 59 insns, votes 1:0
+7db47938  60279393  sure    emu                     code, score 1.00 of 132 insns, votes 1:0
+7db47e0e  -         unknown emu
+7db4bfd7  6027e7fa  sure    emu                     code, score 1.00 of 153 insns, votes 1:0
+7db51e99  60284366  weak    emu                     refs, score 0.53 of 52 insns, votes 6:0
+7db52031  6028453f  sure    emu                     code, score 1.00 of 29 insns, votes 1:0
+7db5210a  60284618  sure    emu                     refs, score 0.96 of 50 insns, votes 68:0
+7db52185  60284693  sure    emu                     refs, score 0.96 of 74 insns, votes 5:0
+7db53f40  60286462  sure    emu                     order, score 1.00 of 4 insns, votes 1:0
+7db53f62  60286484  sure    emu                     code, score 1.00 of 17 insns, votes 1:0
+7db541b2  602866e1  sure    emu                     code, score 1.00 of 18 insns, votes 1:0
+7db55120  602868f2  sure    emu                     code, score 1.00 of 41 insns, votes 1:0
+7db667d3  -         unknown patch
+7db6f7ab  602a184d  sure    patch                   refs, score 0.95 of 21 insns, votes 4:0, +0x2 in 0x7db6f7a9 -> 0x602a184b
+7db71654  602a38c1  read    loader                  called by it, frame 96, 88 on the Mark I
+7db71ad3  602a3dff  read    patch                   Picture Mode adjustments; two of the properties have other numbers
+7db71add  602a3e09  likely  loader                  order, score 0.87 of 92 insns, votes 14:0, +0xa in 0x7db71ad3 -> 0x602a3dff
+7db79866  602aaf21  sure    emu                     refs, score 1.00 of 3 insns, votes 2:0
+7db7f02c  602b1e40  sure    emu                     order, score 0.92 of 13 insns, votes 1:0
+7db7f1a2  602b1f85  weak    emu                     refs, score 0.58 of 60 insns, votes 1:0
+7db7f257  602b2022  likely  emu                     strings, score 0.83 of 93 insns, votes 1:0
+7db801fb  -         unknown emu
+7db80ae4  602b3ddf  likely  emu                     strings, score 0.62 of 149 insns, votes 1:0
+7db8c966  -         unknown patch
+7db8c976  -         unknown patch
+7db8fa88  602c3c5d  sure    patch                   refs, score 0.96 of 26 insns, votes 1:0
+7db93fb8  602cb5f2  read    loader                  camprop_get
+7dba0d3c  602dc2a3  read    patch                   api_rec_Notify_Rec_Mode_Change
+7dba0d44  602dc2ab  likely  loader                  name, score 0.80 of 5 insns, votes 5:0, +0x8 in 0x7dba0d3c -> 0x602dc2a3, this insn differs
+7dba1f75  602dcf03  likely  patch                   name, score 0.88 of 34 insns, votes 2:0
+7dbb8026  -         unknown emu
+7dbc12d4  601a8d28  likely  emu                     content, 0.94 of the words around it, next best 0.48
+7dbc1360  6182fa4c  sure    emu                     data, 1 of 1 references agree
+7dbc13ac  601a8e00  read    emu                     GPIO pin table, by the shape of its records; read on this side only
+7dbc1520  6182f9a8  sure    emu                     data, 1 of 1 references agree
+7dbc1558  601a8fd8  sure    emu                     data, 1 of 1 references agree
+7dbda660  602feddc  sure    loader                  data, 1 of 1 references agree
+7dbf5cf0  60333284  sure    emu                     data, 2 of 2 references agree
+7dc0265c  603402b0  sure    patch                   content, 1.00 of the words around it, next best 0.41
+7dc06a58  -         unknown patch
+7dc06b14  6034535c  sure    patch                   content, 1.00 of the words around it, next best 0.42
+7dc06b5c  -         unknown patch
+7dc06b6c  6034545c  likely  patch                   content, 0.78 of the words around it, next best 0.62
+7dc1700c  60357824  sure    patch                   data, 2 of 2 references agree
+7dc17128  603579f4  sure    patch                   content, 0.96 of the words around it, next best 0.15
+7dc1712c  603579f8  sure    patch                   content, 0.96 of the words around it, next best 0.12
+7dc17b78  603584f8  sure    patch                   content, 0.97 of the words around it, next best 0.10
+7dc17b7c  603584fc  likely  patch                   content, 0.68 of the words around it, next best 0.07
+7dc18578  60359674  sure    patch                   data, 1 of 1 references agree
+7dc47dc8  60390204  likely  patch                   content, 0.78 of the words around it, next best 0.22
+7dc540e6  -         unknown patch
+7dc54112  -         unknown patch
+7dc5416c  6039f194  sure    patch                   data, 3 of 3 references agree
+7dc54333  6039f7a0  sure    patch                   data, 4 of 4 references agree
+7dc6842c  603ba131  sure    loader                  data, 4 of 4 references agree
+7dc9d803  60da4e08  read    loader patch            the padding the loader goes in
+7dca0000  60db0000  read    loader patch            loader text slot
+7dcc0000  60dd0000  read    loader patch            loader data slot
+7dd00000  60e10000  read    loader patch            end of the loaded padding
+7dd14314  601e7bc4  sure    patch                   content, 0.96 of the words around it, next best 0.24
+7dd14318  601e7bc8  likely  patch                   content, 0.80 of the words around it, next best 0.21
+7dd1431c  601e7bcc  likely  patch                   content, 0.78 of the words around it, next best 0.22
+7dd14320  601e7bd0  likely  patch                   content, 0.74 of the words around it, next best 0.23
+7ddab7f8  6042adf0  weak    emu                     refs, score 0.57 of 251 insns, votes 24:1
+7ddb04b2  6042f973  weak    loader                  strings, score 0.55 of 420 insns, votes 2:0
+7ddb0e84  604302b0  weak    emu                     name, score 0.52 of 569 insns, votes 6:0
+7dde0d09  604744a6  ran     emu patch               emu/models.c, ipjob_end: em10emu runs with it
+7dde0d0e  604744ab  sure    loader                  refs, score 0.94 of 31 insns, votes 6:0, +0x5 in 0x7dde0d09 -> 0x604744a6
+7dde4ee4  60478966  sure    emu                     code, score 1.00 of 30 insns, votes 0:0, +0x40 in 0x7dde4ea4 -> 0x60478926
+7dde6b52  -         unknown emu
+7ddeda1d  60481418  sure    emu                     order, score 0.95 of 60 insns, votes 1:0
+7ddedac3  604814ca  sure    emu                     code, score 1.00 of 54 insns, votes 1:0
+7ddedd70  60481777  sure    emu                     code, score 1.00 of 164 insns, votes 1:0
+7de10b0c  604b4b24  likely  loader                  order, score 0.77 of 196 insns, votes 2:0
+7de10d0b  604b4d25  sure    patch                   order, score 0.98 of 175 insns, votes 1:0
+7de10d10  604b4d2a  sure    loader                  order, score 0.98 of 175 insns, votes 1:0, +0x5 in 0x7de10d0b -> 0x604b4d25
+7de18704  604be468  sure    emu                     order, score 1.00 of 8 insns, votes 3:0
+7de18a63  604be7c7  sure    emu                     code, score 1.00 of 226 insns, votes 2:0
+7de3e19c  604efbb5  read    patch                   rec trace call; other arguments: a number for the name
+7de3e1a3  604efb5a  sure    loader                  refs, score 0.95 of 19 insns, votes 2:2, +0x7 in 0x7de3e19c -> 0x604efb53
+7de3e97c  604f051d  sure    loader                  code, score 1.00 of 88 insns, votes 10:0
+7de3edaa  604f0971  read    patch                   rec_ePortrait_face_detect, trace number 0x37
+7de3edb1  604f0978  read    loader                  after the bytes its hook replaces
+7de3ee5a  604f0a30  read    loader                  its ret
+7de3ee5d  604f0a33  read    patch                   rec_ePortrait_correction_exec, trace number 0x38
+7de3ee63  604f0a39  read    loader                  after the bytes its hook replaces
+7de3f081  604f0c8f  read    loader                  its ret
+7de40dfb  604f32a2  read    patch                   rec_ImgPro_Bayer2Ycc, trace number 0x43
+7de40e00  604f32a7  read    loader                  after the bytes its hook replaces
+7de40ef9  604f3335  read    patch                   rec_ImgPro_Ycc2Jpeg, trace number 0x44
+7de40efe  604f333a  read    loader                  after the bytes its hook replaces
+7de44e8e  604f840b  read    loader                  Ycc2Jpeg's source, called from it
+7de44e9e  604f841b  read    loader                  the same shape, two entries on
+7de46534  604fa222  read    patch                   e-Portrait route test; context offsets moved
+7de4653a  604fa228  read    loader                  after the bytes its hook replaces
+7de46576  604fa264  likely  loader                  order, score 0.82 of 28 insns, votes 4:0, +0x42 in 0x7de46534 -> 0x604fa222
+7de72204  6052e54a  read    patch                   movie limits
+7de7225b  6052e55a  read    patch                   its 1740 s; read on this side only
+7de7225c  6052e55b  read    loader                  the immediate of it
+7de9a297  60560790  sure    patch                   order, score 0.94 of 48 insns, votes 0:0, +0x7 in 0x7de9a290 -> 0x60560789
+7de9a29e  60560797  sure    loader                  order, score 0.94 of 48 insns, votes 0:0, +0xe in 0x7de9a290 -> 0x60560789
+7de9d8be  60564829  sure    loader                  refs, score 1.00 of 3 insns, votes 42:0
+7de9d8c7  60564832  ran     emu loader              emu/models.c, fclose: em10emu runs with it
+7de9d93e  605648ac  ran     emu                     emu/models.c, fclose_ret: em10emu runs with it
+7de9d941  605648af  ran     emu loader              emu/models.c, fwrite: em10emu runs with it
+7de9d9ca  6056493b  ran     emu                     emu/models.c, fwrite_ret: em10emu runs with it
+7de9da47  605649bb  ran     emu loader              emu/models.c, fread: em10emu runs with it
+7de9dad0  60564a47  ran     emu                     emu/models.c, fread_ret: em10emu runs with it
+7de9e64e  60565604  sure    loader                  code, score 1.00 of 12 insns, votes 15:0
+7de9e753  6056570c  ran     emu                     emu/models.c, fopen: em10emu runs with it
+7de9e77d  60565736  ran     emu                     emu/models.c, fopen_ret: em10emu runs with it
+7de9e823  605658b2  ran     emu loader              emu/models.c, findfirst: em10emu runs with it
+7de9e8bb  6056594e  ran     emu                     emu/models.c, findfirst_ret: em10emu runs with it
+7de9e8be  60565951  ran     emu loader              emu/models.c, findnext: em10emu runs with it
+7de9e91e  605659b4  ran     emu                     emu/models.c, findnext_ret: em10emu runs with it
+7de9e921  605659b7  ran     emu loader              emu/models.c, findclose: em10emu runs with it
+7de9e97c  60565a15  ran     emu                     emu/models.c, findclose_ret: em10emu runs with it
+7df0dc94  605d41e8  sure    emu                     data, 8 of 8 references agree
+7df0e235  605d4829  sure    plugins                 data, 26 of 26 references agree
+7df41908  6061194e  read    loader                  name string, reached by number 0x14
+7df43c14  6061219b  read    loader                  name string, reached by number 0x6a
+7df5c6d0  6062f158  sure    emu                     data, 2 of 2 references agree
+7dfde39f  60696555  sure    patch                   code+strings, score 1.00 of 17 insns, votes 1:0
+7dfef8a7  606aa458  sure    emu                     strings, score 0.96 of 159 insns, votes 5:0
+7e0eff41  607d112a  likely  patch                   order, score 0.81 of 174 insns, votes 0:8
+7e0f004b  607d1240  likely  patch                   order, score 0.81 of 174 insns, votes 0:8, +0x10a in 0x7e0eff41 -> 0x607d112a
+7e104a3f  607e8d59  likely  emu                     order, score 0.89 of 45 insns, votes 2:0
+7e104ab7  607e8dda  ran     emu                     emu/models.c, lens_trouble: em10emu runs with it
+7e104adb  607e8e01  likely  emu                     strings, score 0.87 of 38 insns, votes 2:0
+7e104b3d  607e8e6f  ran     emu                     emu/models.c, lens_trouble: em10emu runs with it
+7e104b61  607e8e96  sure    emu                     order, score 0.91 of 44 insns, votes 0:8
+7e104bc1  607e8efc  ran     emu                     emu/models.c, lens_trouble: em10emu runs with it
+7e221e56  -         unknown emu
+7e226d52  609308d8  read    patch                   GUI frame shown
+7e226d58  609308de  read    loader                  after the bytes its hook replaces
+7e25d503  6096b673  sure    loader                  code, score 1.00 of 14 insns, votes 159:0
+7e2873af  6099a494  read    loader patch            Firmware screen ctor
+7e2873b6  6099a49b  read    loader                  after its base ctor call
+7e2873e9  6099a4ce  read    loader patch            its vtable slot 0
+7e287598  6099a67d  read    patch                   the Firmware screen's values
+7e287691  6099a776  read    patch                   its first value
+7e2876bd  6099a7a2  read    patch                   its second value
+7e2876d3  6099a7b8  read    patch                   its third value
+7e2d0d20  609ea653  sure    loader patch            order, score 1.00 of 1 insns, votes 0:0
+7e2d0d70  609ea6a3  sure    loader patch            order, score 1.00 of 2 insns, votes 0:0
+7e2d0dd5  609ea708  sure    loader patch            refs, score 1.00 of 2 insns, votes 3:0
+7e2d0dda  609ea70d  sure    loader patch            order, score 1.00 of 2 insns, votes 1:0
+7e2d1489  609eadc1  read    patch                   the list's other-key handler, as an immediate
+7e2d1d76  609eb991  sure    loader patch            code, score 1.00 of 37 insns, votes 1:0
+7e2d3613  609ee410  sure    patch                   order, score 0.95 of 281 insns, votes 16:0
+7e2d97cb  609f62b5  likely  patch                   strings, score 0.83 of 315 insns, votes 1:0, +0xc3 in 0x7e2d9708 -> 0x609f61f2
+7e2d97d4  609f62be  likely  loader                  strings, score 0.83 of 315 insns, votes 1:0, +0xcc in 0x7e2d9708 -> 0x609f61f2
+7e2d9885  609f636f  likely  loader                  strings, score 0.83 of 315 insns, votes 1:0, +0x17d in 0x7e2d9708 -> 0x609f61f2
+7e2db334  609f86d9  sure    loader                  refs, score 0.98 of 52 insns, votes 1:0
+7e2db3b7  609f875c  sure    patch                   code, score 1.00 of 183 insns, votes 0:0
+7e2db3bc  609f8761  sure    loader                  code, score 1.00 of 183 insns, votes 0:0, +0x5 in 0x7e2db3b7 -> 0x609f875c
+7e2db51f  609f88c4  sure    patch                   code, score 1.00 of 183 insns, votes 0:0, +0x168 in 0x7e2db3b7 -> 0x609f875c
+7e2db570  609f8915  sure    patch                   code, score 1.00 of 183 insns, votes 0:0, +0x1b9 in 0x7e2db3b7 -> 0x609f875c
+7e2e295d  60a010cc  read    patch                   Picture Mode cells, by the order of the six identical compare chains
+7e2e2965  60a010d4  read    loader                  the same, third compare
+7e2e2979  60a010e8  read    loader                  the same, chain passed
+7e2e297d  -         unknown patch
+7e2e2a7b  60a011d3  read    patch                   Picture Mode cells, by the order of the six identical compare chains
+7e2e2a83  60a011db  read    loader                  the same, third compare
+7e2e2a97  60a011ef  read    loader                  the same, chain passed
+7e2e2b36  60a0128e  read    patch                   Picture Mode cells, by the order of the six identical compare chains
+7e2e2b3e  60a01296  read    loader                  the same, third compare
+7e2e2b52  60a012aa  read    loader                  the same, chain passed
+7e2e755c  60a05fe6  read    patch                   Picture Mode cells, by the order of the six identical compare chains
+7e2e7564  60a05fee  read    loader                  the same, third compare
+7e2e7578  60a06002  read    loader                  the same, chain passed
+7e2e757c  -         unknown patch
+7e2e765e  60a060d1  read    patch                   Picture Mode cells, by the order of the six identical compare chains
+7e2e7666  60a060d9  read    loader                  the same, third compare
+7e2e767a  60a060ed  read    loader                  the same, chain passed
+7e2e770b  60a0617e  read    patch                   Picture Mode cells, by the order of the six identical compare chains
+7e2e7713  60a06186  read    loader                  the same, third compare
+7e2e7727  60a0619a  read    loader                  the same, chain passed
+7e338260  60a6e8f0  likely  patch                   refs, score 0.80 of 185 insns, votes 102:0
+7e338341  60a6e9e2  likely  patch                   refs, score 0.80 of 185 insns, votes 102:0, +0xe1 in 0x7e338260 -> 0x60a6e8f0
+7e3384b2  60a6ebce  likely  patch                   refs, score 0.80 of 185 insns, votes 102:0, +0x252 in 0x7e338260 -> 0x60a6e8f0
+7e3384b8  60a6ebd4  likely  patch                   refs, score 0.80 of 185 insns, votes 102:0, +0x258 in 0x7e338260 -> 0x60a6e8f0
+7e338561  60a6ec7d  sure    patch                   refs, score 0.96 of 27 insns, votes 9:0
+7e45db70  60bc53c4  sure    loader                  data, 1 of 1 references agree
+7e46614e  60bcea0a  sure    patch                   data, 1 of 1 references agree
+7e466154  60bcea10  sure    patch                   content, 1.00 of the words around it, next best 0.37
+7e4662f0  60bcebac  sure    patch                   data, 4 of 4 references agree
+7e4d899c  60c573a0  read    loader patch            its vtable
+7e595460  60d2d10c  sure    patch                   data, 1 of 1 references agree
+7e598cb4  60d30e04  sure    patch                   content, 0.97 of the words around it, next best 0.16
+7e59e5c8  60d389fc  sure    patch                   data, 1 of 1 references agree
+7e59e5d8  60d38a0c  sure    patch                   data, 1 of 1 references agree
+7e59e5e0  60d38a14  sure    patch                   data, 1 of 1 references agree
+7e59e5e8  60d38a1c  sure    patch                   data, 1 of 1 references agree
+7e59e5ea  -         unknown patch
+7e5a5fa8  -         unknown patch
+7e5a60a4  -         unknown patch
+7e5a61a0  -         unknown patch
+7e5a7ea0  -         unknown patch
+7e5a7ec0  60d44408  likely  patch                   content, 0.82 of the words around it, next best 0.49
+7e5a9934  -         unknown patch
+7e5abd14  -         unknown patch
+7e5b1e0c  60d4f114  read    patch                   Setup page item 0x824
+7e5b1fec  60d4f324  read    patch                   its help text
+7e5b1ff4  -         unknown patch
+7e5b257c  -         unknown patch
+7e5c9928  -         unknown patch
+7e5cb748  60d73b48  likely  patch                   content, 0.87 of the words around it, next best 0.57
+7e5fa803  -         unknown loader
+7e6a0000  60e10000  sure    loader                  code, score 1.00 of 64 insns, votes 0:0
+7e6a55b2  60e15709  likely  emu                     refs, score 0.77 of 70 insns, votes 1:0
+7e6a5804  60e1595e  weak    emu                     refs, score 0.46 of 35 insns, votes 1:0
+7e6a594c  60e15ae6  sure    emu                     code, score 1.00 of 104 insns, votes 1:0
+7e6a5a45  60e15bdf  weak    emu                     refs, score 0.53 of 377 insns, votes 1:0
+7e6a5d3d  60e15ed7  sure    emu                     code, score 1.00 of 157 insns, votes 1:0
+7e6f98b9  60e29002  sure    loader patch            name, score 0.96 of 125 insns, votes 1:0
+7e6f98c4  60e2900d  sure    patch                   name, score 0.96 of 125 insns, votes 1:0, +0xb in 0x7e6f98b9 -> 0x60e29002
+7e6f9a26  60e29172  sure    loader patch            code+strings, score 1.00 of 33 insns, votes 1:0
+7e6f9a85  60e291d1  sure    loader                  code+strings, score 1.00 of 83 insns, votes 4:0
+7e6fd83b  60e2d4f3  sure    patch                   code, score 1.00 of 19 insns, votes 3:0
+7e6fd840  60e2d4f8  sure    patch                   code, score 1.00 of 19 insns, votes 3:0, +0x5 in 0x7e6fd83b -> 0x60e2d4f3
+7e6fd849  60e2d501  sure    patch                   code, score 1.00 of 19 insns, votes 3:0, +0xe in 0x7e6fd83b -> 0x60e2d4f3
+7e6fd852  60e2d50a  sure    patch                   code, score 1.00 of 19 insns, votes 3:0, +0x17 in 0x7e6fd83b -> 0x60e2d4f3
+7e6fd85b  60e2d513  sure    patch                   code, score 1.00 of 19 insns, votes 3:0, +0x20 in 0x7e6fd83b -> 0x60e2d4f3
+7e6fdf37  60e2dbf7  likely  patch                   name, score 0.69 of 863 insns, votes 0:0
+7e6fe41b  60e2e19c  likely  patch                   name, score 0.69 of 863 insns, votes 0:0, +0x4e4 in 0x7e6fdf37 -> 0x60e2dbf7
+7e6fe45f  60e2e1e1  likely  patch                   name, score 0.69 of 863 insns, votes 0:0, +0x528 in 0x7e6fdf37 -> 0x60e2dbf7
+7e6fe46c  60e2e1ee  likely  patch                   name, score 0.69 of 863 insns, votes 0:0, +0x535 in 0x7e6fdf37 -> 0x60e2dbf7
+7e6fe52b  60e2e2ad  likely  patch                   name, score 0.69 of 863 insns, votes 0:0, +0x5f4 in 0x7e6fdf37 -> 0x60e2dbf7
+7e6fe52e  60e2e2b0  likely  patch                   name, score 0.69 of 863 insns, votes 0:0, +0x5f7 in 0x7e6fdf37 -> 0x60e2dbf7
+7e6fe66e  60e2e3f2  likely  patch                   name, score 0.69 of 863 insns, votes 0:0, +0x737 in 0x7e6fdf37 -> 0x60e2dbf7
+7e76515c  60f2f95c  ran     emu loader              emu/models.c, layer_pal: em10emu runs with it
+7e774994  60f36dd0  sure    patch                   data, 2 of 2 references agree
+7e774b8b  60f36fc7  sure    patch                   data, 4 of 4 references agree
+7e775192  60f375ce  sure    patch                   data, 4 of 4 references agree
+7e775b42  60f37f7e  sure    patch                   data, 4 of 4 references agree
+7e7769ac  60f38dbc  sure    patch                   data, 1 of 1 references agree
+7e7769f2  60f38e02  sure    patch                   data, 1 of 1 references agree
+7e778cde  60f3b0ee  sure    patch                   data, 1 of 1 references agree
+7e884e92  610a9439  sure    emu                     code, score 1.00 of 59 insns, votes 1:0
+a0000000  a0000000  sure    emu                     data, 140 of 140 references agree
+a044a140  a0030000  sure    patch                   data, 1 of 1 references agree
+a0a3e6d0  a1be33d0  sure    emu                     data, 7 of 7 references agree
+a0a42c00  a1be7900  sure    plugins                 data, 8 of 8 references agree
+a0a43548  a1be81f0  sure    plugins                 data, 3 of 3 references agree
+a0a5c970  a1c0004c  sure    loader                  data, 81 of 82 references agree
+a0a650e6  a1c08ee0  sure    loader patch            data, 4 of 4 references agree
+a0a6645c  a1c18318  sure    patch                   data, 3 of 3 references agree
+a0ff8000  -         unknown emu
+bdcc0000  a0dd0000  read    patch                   loader data slot, uncached
+bfd2a000  -         unknown patch
+bffca000  a1e92c00  sure    emu plugins             data, 3 of 3 references agree
+bffea000  a1eb2c00  sure    emu                     data, 5 of 5 references agree
+bfffa000  a33e2c00  sure    emu                     data, 1 of 1 references agree
