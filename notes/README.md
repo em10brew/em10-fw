@@ -50,7 +50,8 @@ Tooling (`tools/`): `mkdb.py` builds `disasm/fw.db` (insns, xrefs, strings,
 names; `words.py ADDR N` dumps annotated pointer tables; `tables.py` finds
 dispatch tables; `menupages.py` dumps the menu's page and transition tables;
 `afmode.py` the restriction rules behind the AF Mode list; `annotate.py` adds string xrefs to the raw listing;
-`patch.py` applies verified byte patches to `patched/`; `label.py` loads hand
+`patch.py` applies verified byte patches to `patched/`; `tweaks.py` splits a
+build into the tweaks in `tweaks.toml`, which the download page puts together; `label.py` loads hand
 labels from `labels.tsv`; `sysdump.py` reads what the SYSDUMP plugin wrote
 on the camera (`plugins.md`).
 

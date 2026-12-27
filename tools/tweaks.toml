@@ -1,0 +1,68 @@
+# What the download page lets people choose (tools/tweaks.py).
+# patches: names from patch.py. A tweak with art = true also gets every byte
+# that no patch accounts for, which is what theme.py, font.py, icons.py and the
+# other image tools drew.
+
+base = ["load-padding", "homebrew-menu", "plugins"]     # in every build
+
+[[tweak]]
+id = "menus"
+name = "adabit menus"
+text = "New colors, a different font and flat icons."
+patches = ["menu-bg-paint", "guide-pictures"]
+art = true
+
+[[tweak]]
+id = "modes"
+name = "Extra Picture Modes"
+text = "Splash in eight colors, Raw Mono and Flat in the Picture Mode list."
+patches = ["picture-modes"]
+# without the plugin these entries are plain Natural and Monotone
+wants = { HWCOL = "Splash", RAWMONO = "Raw Mono" }
+
+[[tweak]]
+id = "lens"
+name = "Adapted lens AF"
+text = "C-AF and All-target AF with adapted Four Thirds lenses."
+patches = ["caf-fourthirds", "aftarget-fourthirds"]
+
+[[tweak]]
+id = "wifi"
+name = "New Wi-Fi pages"
+text = "New pages for looking through the card over the camera's own Wi-Fi."
+patches = ["web-ui"]
+
+[[tweak]]
+id = "clips"
+name = "No 29 minute limit"
+text = "The movie counter keeps going. Clips still stop at 4 GB, around 24 minutes in Full HD, and other E-M10 owners have had long ones end in a card error."
+patches = ["video-29min"]
+
+# In the order the page shows them. Names and texts come from the .EMP files.
+[[plugin]]
+id = "HWCOL"
+[[plugin]]
+id = "RAWMONO"
+[[plugin]]
+id = "FILMSIM"
+[[plugin]]
+id = "FLAT"
+needs = ["modes"]
+[[plugin]]
+id = "PARTCOL"
+[[plugin]]
+id = "KEYSTONE"
+status = "emulator only"
+[[plugin]]
+id = "NEGATIVE"
+status = "emulator only"
+[[plugin]]
+id = "RAWEXPO"
+status = "emulator only"
+[[plugin]]
+id = "FOCUSBKT"
+status = "doesn't work yet"
+[[plugin]]
+id = "HWKEY"
+[[plugin]]
+id = "SYSDUMP"

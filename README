@@ -41,7 +41,8 @@ What's in here
 
   tools/       mkdb.py builds a SQLite database of 67.6k functions with their
                xrefs and strings; show.py ADDR disassembles one with names
-               filled in; patch.py applies the verified byte patches; theme.py,
+               filled in; patch.py applies the verified byte patches; tweaks.py
+               splits a build into the tweaks the download page offers; theme.py,
                font.py, icons.py, guides.py rewrite the GUI's palettes, bitmap
                fonts and images; ghidra.sh sets up a Ghidra project for the
                MN103 with a compiler spec for this firmware. em10ctl/ is a menu
